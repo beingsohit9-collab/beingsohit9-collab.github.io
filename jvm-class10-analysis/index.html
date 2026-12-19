@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JVM Murud · Class 10 First Term Analysis</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Class 10 first term result analysis 2026-27, Janata Vidya Mandir, Murud — division-wise, medium-wise and subject-wise.">
+<style>
+:root{
+  --bg:#f5f6f4; --card:#ffffff; --ink:#1c2321; --muted:#5b6762; --line:#dfe4e1; --soft:#eef2ef;
+  --accent:#0f766e; --accent-ink:#ffffff;
+  --bad:#b42318; --warn:#b54708; --mid:#8a6d00; --good:#067647;
+  --shadow:0 1px 2px rgba(20,30,25,.06),0 2px 8px rgba(20,30,25,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101513; --card:#171e1b; --ink:#e8eeeb; --muted:#9aa8a1; --line:#2a3530; --soft:#1e2824;
+    --accent:#2dd4bf; --accent-ink:#06201c; --bad:#ff8a80; --warn:#ffb26b; --mid:#e6c453; --good:#5fd49a; --shadow:none; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI","Noto Sans","Noto Sans Devanagari",Mangal,system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3{line-height:1.25;margin:0}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{background:var(--accent);color:var(--accent-ink);padding:18px 0 14px}
+header.top h1{font-size:1.35rem;font-weight:700}
+header.top p{margin:4px 0 0;opacity:.92;font-size:.9rem}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.scope{display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:thin;align-items:center}
+.scope .lbl{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;margin-right:2px}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;font:inherit;font-size:.86rem;cursor:pointer;white-space:nowrap}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px;flex:none}
+nav.sections{display:flex;gap:2px;overflow-x:auto;padding-bottom:6px;font-size:.84rem}
+nav.sections a{padding:4px 10px;border-radius:6px;color:var(--muted);text-decoration:none;white-space:nowrap}
+nav.sections a:hover{background:var(--soft);color:var(--ink)}
+section{padding:26px 0 8px;scroll-margin-top:110px}
+section>h2{font-size:1.2rem;margin-bottom:4px}
+section>.sub{color:var(--muted);margin:0 0 14px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi .v{font-size:1.7rem;font-weight:700;line-height:1.1}
+.kpi .l{color:var(--muted);font-size:.8rem;margin-top:2px}
+.kpi .s{font-size:.78rem;color:var(--muted)}
+.bad{color:var(--bad)} .warn{color:var(--warn)} .good{color:var(--good)} .mid{color:var(--mid)} .muted{color:var(--muted)}
+.insights{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.insights li{padding:9px 12px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+tbody tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.74rem;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.meter{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;min-width:90px}
+.meter i{display:block;height:100%;border-radius:6px}
+.stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--soft);min-width:180px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted);margin:8px 0 2px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+details.band{border-bottom:1px solid var(--line)}
+details.band:last-child{border-bottom:0}
+details.band>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:130px 70px 70px 80px 90px 1fr;gap:10px;align-items:center;padding:9px 4px}
+details.band>summary::-webkit-details-marker{display:none}
+details.band>summary:hover{background:var(--soft)}
+details.band .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+details.band .head{font-weight:600}
+.colhead{display:grid;grid-template-columns:130px 70px 70px 80px 90px 1fr;gap:10px;padding:4px 4px 6px;border-bottom:1px solid var(--line)}
+.colhead span{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.colhead span.n,details.band .n{text-align:right;font-variant-numeric:tabular-nums}
+.list{padding:4px 4px 12px}
+.list table{font-size:.84rem}
+.chip{display:inline-block;margin:1px 3px 1px 0;padding:0 7px;border-radius:5px;font-size:.76rem;font-weight:600;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.chip.f{color:var(--bad);border-color:var(--bad)} .chip.b{color:var(--warn);border-color:var(--warn)} .chip.w{color:var(--mid);border-color:var(--mid)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input[type=search],select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:.88rem}
+input[type=search]{min-width:220px}
+.maxh{max-height:70vh;overflow:auto}
+th.sort{cursor:pointer;user-select:none} th.sort:hover{color:var(--ink)}
+td.m{text-align:center;font-variant-numeric:tabular-nums}
+td.m.f{color:var(--bad);font-weight:700} td.m.b{color:var(--warn);font-weight:700} td.m.w{color:var(--mid);font-weight:600} td.m.g{color:var(--good);font-weight:700}
+th.m{text-align:center}
+.note{font-size:.85rem;color:var(--muted)}
+.note li{margin:3px 0}
+footer{margin:34px 0 40px;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:720px){
+  details.band>summary,.colhead{grid-template-columns:104px 52px 52px 60px 1fr}
+  details.band>summary .cum,.colhead .cum{display:none}
+  details.band>summary,.colhead{gap:6px}
+  details.band>summary .meter{min-width:0}
+  .stack{min-width:120px}
+  header.top h1{font-size:1.1rem}
+  .kpi .v{font-size:1.4rem}
+}
+@media print{
+  .bar,.tools,.tabs,.btn{display:none!important}
+  body{background:#fff;color:#000}
+  details.band[open]>summary{background:none}
+  .card{box-shadow:none;break-inside:avoid}
+  .maxh{max-height:none;overflow:visible}
+}
+
+a.sl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted);cursor:pointer}
+a.sl:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.h4{font-size:.92rem;margin:0 0 6px;color:var(--muted);font-weight:600}
+.pill.big{padding:7px 15px;font-size:.92rem}
+.pill.big b{margin-left:4px;opacity:.85}
+.brow{display:grid;grid-template-columns:130px 70px 70px 80px 90px 1fr;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;border-bottom:1px solid var(--line)}
+.brow:hover{background:var(--soft)}
+.brow[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);outline:2px solid var(--accent);outline-offset:-2px}
+.brow .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.brow .head{font-weight:600}
+.brow .n{text-align:right;font-variant-numeric:tabular-nums}
+tr.clk{cursor:pointer} tr.clk:hover td{background:var(--soft)}
+#bandPanel{scroll-margin-top:120px} #subjPanel{scroll-margin-top:120px}
+.overlay{position:fixed;inset:0;background:rgba(10,15,13,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.overlay[hidden]{display:none}
+.dlg{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:760px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mh h3{font-size:1.2rem}
+.callout{padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:.92rem;border:1px solid currentColor;background:var(--soft)}
+@media (max-width:720px){ .brow{grid-template-columns:104px 52px 52px 60px 1fr;gap:6px} .brow .cum{display:none} .brow .meter{min-width:0} }
+@media print{ .overlay{display:none!important} }
+
+.chip.hb1{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.hb2{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.chip small{font-weight:500;opacity:.85;margin-left:2px}
+.hbbig{display:inline-block;margin:0 8px 6px 0;padding:6px 12px;border-radius:8px;font-size:.95rem;border:2px solid var(--accent)}
+.hbbig.hb1{background:var(--accent);color:var(--accent-ink)} .hbbig.hb2{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink)}
+.hbbig small{font-size:.75rem;opacity:.9;margin-left:4px}
+.hbbox{border-color:var(--accent);color:var(--ink)}
+.hbtag{font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:999px;vertical-align:1px}
+.hbtag.hb1{background:var(--accent);color:var(--accent-ink)} .hbtag.hb2{border:1px solid var(--accent);color:var(--accent)}
+tr.hbrow1 td{background:color-mix(in srgb,var(--accent) 16%,transparent)} tr.hbrow2 td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+td.hbcell{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:700}
+
+header.top{background:linear-gradient(135deg,#0b5e57 0%,#0f766e 55%,#13897f 100%)}
+header.top h1{letter-spacing:.2px}
+nav.tabs2{display:flex;gap:4px;overflow-x:auto;padding:2px 0 0}
+nav.tabs2 button{border:0;background:none;color:var(--muted);font:inherit;font-size:.92rem;font-weight:600;padding:9px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs2 button:hover{color:var(--ink)}
+nav.tabs2 button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+section[hidden]{display:none}
+section{padding-top:20px}
+.kpis .card{border-top:3px solid var(--accent)}
+.h3{font-size:1rem;margin:0 0 8px}
+.hist{display:flex;align-items:flex-end;gap:5px;height:190px;padding-top:6px}
+.hcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.hcol i{display:block;width:100%;border-radius:4px 4px 0 0;transition:filter .15s}
+.hcol:hover i{filter:brightness(1.12)}
+.hcol .hv{font-size:.75rem;font-weight:700;margin-bottom:2px}
+.hcol .hl{font-size:.7rem;color:var(--muted);margin-top:4px;white-space:nowrap}
+.orow{display:grid;grid-template-columns:104px 1fr 50px;gap:8px;align-items:center;margin:5px 0}
+.orow .on{font-size:.84rem;font-weight:600;white-space:nowrap}
+.orow .ov{text-align:right;font-weight:700;font-size:.84rem;font-variant-numeric:tabular-nums}
+.ohead{margin-top:0}
+.stack.tall{height:22px;min-width:0}
+.stack.tall i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.72rem;font-style:normal}
+.stack.tall i b{font-weight:700}
+.gain .big{font-size:1.5rem;margin-bottom:2px}
+.gl{display:grid;grid-template-columns:120px 1fr 54px;gap:8px;align-items:center;margin:4px 0;font-size:.86rem}
+.gl b{text-align:right}
+ul.guide{margin:0;padding-left:18px;font-size:.88rem} ul.guide li{margin:5px 0}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.seg{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}
+.seg b{font-size:1.5rem;line-height:1.1}
+.seg span{font-size:.82rem;color:var(--muted)}
+.seg.on{border-color:var(--accent);outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.chip small{font-weight:600;opacity:.9}
+@media (max-width:720px){ .hist{height:150px;gap:3px} .hcol .hl{font-size:.62rem} .orow{grid-template-columns:78px 1fr 44px} .gl{grid-template-columns:90px 1fr 46px} nav.tabs2 button{padding:8px 10px;font-size:.86rem} }
+@media print{ nav.tabs2,.segs{display:none!important} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Janata Vidya Mandir, Murud — Class 10 · First Term Result Analysis</h1>
+    <p>Academic year 2026–27 · Tq. &amp; Dist. Latur · Divisions A–E, G, H · Board-exam preparation view — about 60 days to go</p>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="scope" id="scope" role="group" aria-label="Choose scope"></div>
+    <nav class="tabs2" id="tabs" role="tablist"></nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="overview" data-tab="summary"></section>
+  <section id="compare" data-tab="summary"></section>
+  <section id="bands" data-tab="bands"></section>
+  <section id="subjects" data-tab="subjects"></section>
+  <section id="push" data-tab="action"></section>
+  <section id="attention" data-tab="action"></section>
+  <section id="toppers" data-tab="students"></section>
+  <section id="students" data-tab="students"></section>
+  <section id="notes" data-tab="notes"></section>
+</main>
+<div id="modal" class="overlay" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div id="modalBody"></div></div></div>
+<footer class="wrap">Built from the school's First Term Examination result sheet (Divisions A–H). Pass mark: 35 in every subject. Please verify against the original marksheets before acting on individual cases.</footer>
+
+<script>
+const DATA = [{"d":"A","sr":1,"n":"","r":"A1001","m":[91,91,77,71,90,93],"t":513,"p":85.5,"s":"OK","o":"PASS"},{"d":"A","sr":2,"n":"","r":"A1002","m":[94,98,90,89,99,100],"t":570,"p":95.0,"s":"OK","o":"PASS"},{"d":"A","sr":3,"n":"","r":"A1003","m":[83,70,84,100,78,91],"t":506,"p":84.33,"s":"OK","o":"PASS"},{"d":"A","sr":4,"n":"","r":"A1004","m":[56,47,77,35,49,58],"t":322,"p":53.66,"s":"OK","o":"PASS"},{"d":"A","sr":5,"n":"","r":"A1005","m":[94,83,86,95,90,93],"t":541,"p":90.16,"s":"OK","o":"PASS"},{"d":"A","sr":6,"n":"","r":"A1006","m":[88,78,89,74,92,80],"t":501,"p":83.5,"s":"OK","o":"PASS"},{"d":"A","sr":7,"n":"","r":"A1007","m":[83,62,83,83,85,87],"t":483,"p":80.5,"s":"OK","o":"PASS"},{"d":"A","sr":8,"n":"","r":"A1008","m":[72,39,75,64,63,68],"t":381,"p":63.5,"s":"OK","o":"PASS"},{"d":"A","sr":9,"n":"","r":"A1009","m":[71,48,71,56,61,69],"t":376,"p":62.66,"s":"OK","o":"PASS"},{"d":"A","sr":10,"n":"","r":"A1010","m":[82,62,91,78,76,90],"t":479,"p":79.83,"s":"OK","o":"PASS"},{"d":"A","sr":11,"n":"","r":"A1011","m":[89,90,76,81,67,99],"t":502,"p":83.66,"s":"OK","o":"PASS"},{"d":"A","sr":12,"n":"","r":"A1012","m":[73,53,69,74,54,57],"t":380,"p":63.33,"s":"OK","o":"PASS"},{"d":"A","sr":13,"n":"","r":"A1013","m":[76,48,52,75,63,62],"t":376,"p":62.66,"s":"OK","o":"PASS"},{"d":"A","sr":14,"n":"","r":"A1014","m":[87,87,76,72,69,93],"t":484,"p":80.66,"s":"OK","o":"PASS"},{"d":"A","sr":15,"n":"","r":"A1015","m":[93,96,92,91,92,95],"t":559,"p":93.16,"s":"OK","o":"PASS"},{"d":"A","sr":16,"n":"","r":"A1016","m":[91,92,93,100,90,97],"t":563,"p":93.83,"s":"OK","o":"PASS"},{"d":"A","sr":17,"n":"","r":"A1017","m":[85,79,93,81,90,93],"t":521,"p":86.83,"s":"OK","o":"PASS"},{"d":"A","sr":18,"n":"","r":"A1018","m":[92,89,89,77,80,95],"t":522,"p":87.0,"s":"OK","o":"PASS"},{"d":"A","sr":19,"n":"","r":"A1019","m":[90,99,96,96,99,100],"t":580,"p":96.66,"s":"OK","o":"PASS"},{"d":"A","sr":20,"n":"","r":"A1020","m":[96,89,79,96,99,99],"t":558,"p":93.0,"s":"OK","o":"PASS"},{"d":"A","sr":21,"n":"","r":"A1021","m":[87,91,89,93,99,94],"t":553,"p":92.16,"s":"OK","o":"PASS"},{"d":"A","sr":22,"n":"","r":"A1022","m":[81,89,94,76,96,85],"t":521,"p":86.83,"s":"OK","o":"PASS"},{"d":"A","sr":23,"n":"","r":"A1023","m":[69,75,77,59,73,65],"t":418,"p":69.66,"s":"OK","o":"PASS"},{"d":"A","sr":24,"n":"","r":"A1024","m":[91,73,89,82,95,91],"t":521,"p":86.83,"s":"OK","o":"PASS"},{"d":"A","sr":25,"n":"","r":"A1025","m":[81,73,80,75,83,83],"t":473,"p":78.83,"s":"OK","o":"PASS"},{"d":"A","sr":26,"n":"","r":"A1026","m":[83,56,83,76,83,69],"t":450,"p":75.0,"s":"OK","o":"PASS"},{"d":"A","sr":27,"n":"","r":"A1027","m":[88,70,71,75,85,77],"t":466,"p":77.66,"s":"OK","o":"PASS"},{"d":"A","sr":28,"n":"","r":"A1028","m":[91,79,83,68,79,81],"t":481,"p":80.16,"s":"OK","o":"PASS"},{"d":"A","sr":29,"n":"","r":"A1029","m":[89,67,96,82,85,88],"t":507,"p":84.5,"s":"OK","o":"PASS"},{"d":"A","sr":30,"n":"","r":"A1030","m":[76,60,85,86,79,78],"t":464,"p":77.33,"s":"OK","o":"PASS"},{"d":"A","sr":31,"n":"","r":"A1031","m":[77,66,80,89,81,87],"t":480,"p":80.0,"s":"OK","o":"PASS"},{"d":"A","sr":32,"n":"","r":"A1032","m":[94,98,90,92,98,98],"t":570,"p":95.0,"s":"OK","o":"PASS"},{"d":"A","sr":33,"n":"","r":"A1033","m":[86,88,96,74,99,94],"t":537,"p":89.5,"s":"OK","o":"PASS"},{"d":"A","sr":34,"n":"","r":"A1034","m":[73,70,77,63,78,73],"t":434,"p":72.33,"s":"OK","o":"PASS"},{"d":"A","sr":35,"n":"","r":"A1035","m":[73,79,68,52,83,76],"t":431,"p":71.83,"s":"OK","o":"PASS"},{"d":"A","sr":36,"n":"","r":"A1036","m":[93,98,90,96,95,97],"t":569,"p":94.83,"s":"OK","o":"PASS"},{"d":"A","sr":37,"n":"","r":"A1037","m":[65,41,68,51,77,63],"t":365,"p":60.83,"s":"OK","o":"PASS"},{"d":"A","sr":38,"n":"","r":"A1038","m":[88,88,90,98,95,95],"t":554,"p":92.33,"s":"OK","o":"PASS"},{"d":"A","sr":39,"n":"","r":"A1039","m":[92,95,91,93,99,96],"t":566,"p":94.33,"s":"OK","o":"PASS"},{"d":"A","sr":40,"n":"","r":"A1040","m":[75,73,77,70,83,70],"t":448,"p":74.66,"s":"OK","o":"PASS"},{"d":"A","sr":41,"n":"","r":"A1041","m":[74,60,85,73,89,74],"t":455,"p":75.83,"s":"OK","o":"PASS"},{"d":"A","sr":42,"n":"","r":"A1042","m":[91,95,88,86,93,97],"t":550,"p":91.66,"s":"OK","o":"PASS"},{"d":"A","sr":43,"n":"","r":"A1043","m":[83,64,89,79,85,86],"t":486,"p":81.0,"s":"OK","o":"PASS"},{"d":"A","sr":44,"n":"","r":"A1044","m":[87,75,85,75,84,88],"t":494,"p":82.33,"s":"OK","o":"PASS"},{"d":"A","sr":45,"n":"","r":"A1045","m":[83,66,87,73,91,89],"t":489,"p":81.5,"s":"OK","o":"PASS"},{"d":"A","sr":46,"n":"","r":"A1046","m":[90,92,92,69,95,92],"t":530,"p":88.33,"s":"OK","o":"PASS"},{"d":"A","sr":47,"n":"","r":"A1047","m":[91,97,92,92,98,98],"t":568,"p":94.66,"s":"OK","o":"PASS"},{"d":"A","sr":48,"n":"","r":"A1048","m":[76,81,85,68,96,79],"t":485,"p":80.83,"s":"OK","o":"PASS"},{"d":"A","sr":49,"n":"","r":"A1049","m":[74,79,86,86,94,92],"t":511,"p":85.16,"s":"OK","o":"PASS"},{"d":"A","sr":50,"n":"","r":"A1050","m":[93,99,96,97,99,97],"t":581,"p":96.83,"s":"OK","o":"PASS"},{"d":"A","sr":51,"n":"","r":"A1051","m":[74,59,84,81,94,84],"t":476,"p":79.33,"s":"OK","o":"PASS"},{"d":"A","sr":52,"n":"","r":"A1052","m":[86,83,95,88,96,92],"t":540,"p":90.0,"s":"OK","o":"PASS"},{"d":"A","sr":53,"n":"","r":"A1053","m":[69,55,86,86,98,81],"t":475,"p":79.16,"s":"OK","o":"PASS"},{"d":"A","sr":54,"n":"","r":"A1054","m":[91,91,90,85,100,97],"t":554,"p":92.33,"s":"OK","o":"PASS"},{"d":"A","sr":55,"n":"","r":"A1055","m":[93,97,90,85,100,95],"t":560,"p":93.33,"s":"OK","o":"PASS"},{"d":"A","sr":56,"n":"","r":"A1056","m":[70,62,87,76,96,78],"t":469,"p":78.16,"s":"OK","o":"PASS"},{"d":"A","sr":57,"n":"","r":"A1057","m":[69,68,73,82,94,85],"t":471,"p":78.5,"s":"OK","o":"PASS"},{"d":"A","sr":58,"n":"","r":"A1058","m":[62,75,82,71,95,86],"t":471,"p":78.5,"s":"OK","o":"PASS"},{"d":"A","sr":59,"n":"","r":"A1059","m":[90,88,85,86,94,96],"t":539,"p":89.83,"s":"OK","o":"PASS"},{"d":"A","sr":60,"n":"","r":"A1060","m":[80,55,77,63,90,74],"t":439,"p":73.16,"s":"OK","o":"PASS"},{"d":"A","sr":61,"n":"","r":"A1061","m":[91,72,89,67,94,89],"t":502,"p":83.66,"s":"OK","o":"PASS"},{"d":"A","sr":62,"n":"","r":"A1062","m":[87,87,89,80,92,95],"t":530,"p":88.33,"s":"OK","o":"PASS"},{"d":"A","sr":63,"n":"","r":"A1063","m":[73,83,84,63,83,74],"t":460,"p":76.66,"s":"OK","o":"PASS"},{"d":"A","sr":64,"n":"","r":"A1064","m":[83,79,74,76,89,87],"t":488,"p":81.33,"s":"OK","o":"PASS"},{"d":"A","sr":65,"n":"","r":"A1065","m":[88,87,90,92,91,92],"t":540,"p":90.0,"s":"OK","o":"PASS"},{"d":"A","sr":66,"n":"","r":"A1066","m":[90,80,87,81,93,98],"t":529,"p":88.16,"s":"OK","o":"PASS"},{"d":"A","sr":67,"n":"","r":"A1067","m":[81,79,90,49,74,83],"t":456,"p":76.0,"s":"OK","o":"PASS"},{"d":"A","sr":68,"n":"","r":"A1068","m":[74,64,78,74,77,77],"t":444,"p":74.0,"s":"OK","o":"PASS"},{"d":"B","sr":1,"n":"","r":"—","m":[54,72,80,37,55,59],"t":357,"p":59.5,"s":"OK","o":"PASS"},{"d":"B","sr":2,"n":"","r":"—","m":[83,89,80,70,74,88],"t":484,"p":80.66,"s":"OK","o":"PASS"},{"d":"B","sr":3,"n":"","r":"—","m":[69,68,73,48,57,58],"t":373,"p":62.16,"s":"OK","o":"PASS"},{"d":"B","sr":4,"n":"","r":"—","m":[62,72,61,42,53,57],"t":347,"p":57.83,"s":"OK","o":"PASS"},{"d":"B","sr":5,"n":"","r":"—","m":[60,55,67,36,55,60],"t":333,"p":55.5,"s":"OK","o":"PASS"},{"d":"B","sr":6,"n":"","r":"—","m":[57,65,74,36,37,62],"t":331,"p":55.16,"s":"OK","o":"PASS"},{"d":"B","sr":7,"n":"","r":"—","m":[47,57,50,30,57,52],"t":293,"p":48.83,"s":"OK","o":"FAIL"},{"d":"B","sr":8,"n":"","r":"—","m":[73,71,66,58,60,57],"t":385,"p":64.16,"s":"OK","o":"PASS"},{"d":"B","sr":9,"n":"","r":"—","m":[81,77,75,49,62,64],"t":408,"p":68.0,"s":"OK","o":"PASS"},{"d":"B","sr":10,"n":"","r":"—","m":[79,72,76,52,72,72],"t":423,"p":70.5,"s":"OK","o":"PASS"},{"d":"B","sr":11,"n":"","r":"—","m":[60,77,81,73,68,80],"t":439,"p":73.16,"s":"OK","o":"PASS"},{"d":"B","sr":12,"n":"","r":"—","m":[64,71,76,60,79,78],"t":428,"p":71.33,"s":"OK","o":"PASS"},{"d":"B","sr":13,"n":"","r":"—","m":[54,66,72,30,49,52],"t":323,"p":53.83,"s":"OK","o":"FAIL"},{"d":"B","sr":14,"n":"","r":"—","m":[55,61,76,53,59,71],"t":375,"p":62.5,"s":"OK","o":"PASS"},{"d":"B","sr":15,"n":"","r":"—","m":[46,71,63,38,49,55],"t":322,"p":53.66,"s":"OK","o":"PASS"},{"d":"B","sr":16,"n":"","r":"—","m":[69,54,72,36,47,55],"t":333,"p":55.5,"s":"OK","o":"PASS"},{"d":"B","sr":17,"n":"","r":"—","m":[59,48,71,46,60,51],"t":335,"p":55.83,"s":"OK","o":"PASS"},{"d":"B","sr":18,"n":"","r":"—","m":[76,72,60,44,48,57],"t":357,"p":59.5,"s":"OK","o":"PASS"},{"d":"B","sr":19,"n":"","r":"—","m":[62,74,71,46,53,57],"t":363,"p":60.5,"s":"OK","o":"PASS"},{"d":"B","sr":20,"n":"","r":"—","m":[82,78,64,52,56,58],"t":390,"p":65.0,"s":"OK","o":"PASS"},{"d":"B","sr":21,"n":"","r":"—","m":[47,60,57,59,55,50],"t":328,"p":54.66,"s":"OK","o":"PASS"},{"d":"B","sr":22,"n":"","r":"—","m":[50,70,68,50,56,61],"t":355,"p":59.16,"s":"OK","o":"PASS"},{"d":"B","sr":23,"n":"","r":"—","m":[51,45,55,35,66,55],"t":306,"p":51.0,"s":"OK","o":"PASS"},{"d":"B","sr":24,"n":"","r":"—","m":[41,40,48,37,47,47],"t":260,"p":43.33,"s":"OK","o":"PASS"},{"d":"B","sr":25,"n":"","r":"—","m":[69,55,68,43,44,45],"t":324,"p":54.0,"s":"OK","o":"PASS"},{"d":"B","sr":26,"n":"","r":"—","m":[87,70,72,66,65,66],"t":426,"p":71.0,"s":"OK","o":"PASS"},{"d":"B","sr":27,"n":"","r":"—","m":[75,61,87,69,51,52],"t":395,"p":65.83,"s":"OK","o":"PASS"},{"d":"B","sr":28,"n":"","r":"—","m":[46,65,75,49,40,55],"t":330,"p":55.0,"s":"OK","o":"PASS"},{"d":"B","sr":29,"n":"","r":"—","m":[50,80,61,38,42,56],"t":327,"p":54.5,"s":"OK","o":"PASS"},{"d":"B","sr":30,"n":"","r":"—","m":[90,90,65,83,57,85],"t":470,"p":78.33,"s":"OK","o":"PASS"},{"d":"B","sr":31,"n":"","r":"—","m":[85,80,86,89,82,89],"t":511,"p":85.16,"s":"OK","o":"PASS"},{"d":"B","sr":32,"n":"","r":"—","m":[61,75,69,39,67,54],"t":365,"p":60.83,"s":"OK","o":"PASS"},{"d":"B","sr":33,"n":"","r":"—","m":[69,50,39,33,51,50],"t":292,"p":48.66,"s":"OK","o":"FAIL"},{"d":"B","sr":34,"n":"","r":"—","m":[66,64,74,56,64,68],"t":392,"p":65.33,"s":"OK","o":"PASS"},{"d":"B","sr":35,"n":"","r":"—","m":[68,44,65,38,56,59],"t":330,"p":55.0,"s":"OK","o":"PASS"},{"d":"B","sr":36,"n":"","r":"—","m":[78,78,77,47,73,80],"t":433,"p":72.16,"s":"OK","o":"PASS"},{"d":"B","sr":37,"n":"","r":"—","m":[72,72,54,37,51,59],"t":345,"p":57.5,"s":"OK","o":"PASS"},{"d":"B","sr":38,"n":"","r":"—","m":[52,44,54,37,52,56],"t":295,"p":49.16,"s":"OK","o":"PASS"},{"d":"B","sr":39,"n":"","r":"—","m":[64,45,60,61,44,56],"t":330,"p":55.0,"s":"OK","o":"PASS"},{"d":"B","sr":40,"n":"","r":"—","m":[85,87,84,78,79,79],"t":492,"p":82.0,"s":"OK","o":"PASS"},{"d":"B","sr":41,"n":"","r":"—","m":[75,68,65,38,45,54],"t":345,"p":57.5,"s":"OK","o":"PASS"},{"d":"B","sr":42,"n":"","r":"—","m":[76,78,78,72,66,74],"t":444,"p":74.0,"s":"OK","o":"PASS"},{"d":"B","sr":43,"n":"","r":"—","m":[73,52,70,48,57,60],"t":360,"p":60.0,"s":"OK","o":"PASS"},{"d":"B","sr":44,"n":"","r":"—","m":[33,41,56,40,41,34],"t":245,"p":40.83,"s":"OK","o":"FAIL"},{"d":"B","sr":45,"n":"","r":"—","m":[71,49,65,48,54,57],"t":344,"p":57.33,"s":"OK","o":"PASS"},{"d":"B","sr":46,"n":"","r":"—","m":[90,82,91,75,75,84],"t":497,"p":82.83,"s":"OK","o":"PASS"},{"d":"B","sr":47,"n":"","r":"—","m":[94,96,94,89,93,94],"t":560,"p":93.33,"s":"OK","o":"PASS"},{"d":"B","sr":48,"n":"","r":"—","m":[81,69,71,62,73,57],"t":413,"p":68.83,"s":"OK","o":"PASS"},{"d":"B","sr":49,"n":"","r":"—","m":[83,80,81,65,75,81],"t":465,"p":77.5,"s":"OK","o":"PASS"},{"d":"B","sr":50,"n":"","r":"—","m":[90,82,91,83,85,90],"t":521,"p":86.83,"s":"OK","o":"PASS"},{"d":"B","sr":51,"n":"","r":"—","m":[82,61,83,56,68,65],"t":415,"p":69.16,"s":"OK","o":"PASS"},{"d":"B","sr":52,"n":"","r":"—","m":[69,45,64,52,69,50],"t":349,"p":58.16,"s":"OK","o":"PASS"},{"d":"B","sr":53,"n":"","r":"—","m":[66,74,77,57,69,74],"t":417,"p":69.5,"s":"OK","o":"PASS"},{"d":"B","sr":54,"n":"","r":"—","m":[67,61,55,50,61,54],"t":348,"p":58.0,"s":"OK","o":"PASS"},{"d":"B","sr":55,"n":"","r":"—","m":[56,86,77,51,58,58],"t":386,"p":64.33,"s":"OK","o":"PASS"},{"d":"B","sr":56,"n":"","r":"—","m":[65,37,48,42,49,47],"t":288,"p":48.0,"s":"OK","o":"PASS"},{"d":"B","sr":57,"n":"","r":"—","m":[76,78,75,53,59,72],"t":413,"p":68.83,"s":"OK","o":"PASS"},{"d":"B","sr":58,"n":"","r":"—","m":[82,59,67,60,59,62],"t":389,"p":64.83,"s":"OK","o":"PASS"},{"d":"B","sr":59,"n":"","r":"—","m":[79,75,72,43,59,61],"t":389,"p":64.83,"s":"OK","o":"PASS"},{"d":"B","sr":60,"n":"","r":"—","m":[41,52,41,27,45,46],"t":252,"p":42.0,"s":"OK","o":"FAIL"},{"d":"B","sr":61,"n":"","r":"—","m":[65,83,73,50,48,68],"t":387,"p":64.5,"s":"OK","o":"PASS"},{"d":"B","sr":62,"n":"","r":"—","m":[64,71,70,40,58,56],"t":359,"p":59.83,"s":"OK","o":"PASS"},{"d":"C","sr":1,"n":"","r":"C1001","m":[35,43,25,39,49,40],"t":231,"p":38.5,"s":"OK","o":"FAIL"},{"d":"C","sr":2,"n":"","r":"C1002","m":[30,42,37,36,54,45],"t":244,"p":40.66,"s":"OK","o":"FAIL"},{"d":"C","sr":3,"n":"","r":"C1003","m":[61,70,73,60,58,51],"t":373,"p":62.16,"s":"OK","o":"PASS"},{"d":"C","sr":4,"n":"","r":"C1004","m":[62,71,67,66,64,63],"t":393,"p":65.5,"s":"OK","o":"PASS"},{"d":"C","sr":5,"n":"","r":"C1005","m":[80,80,89,87,71,76],"t":483,"p":80.5,"s":"OK","o":"PASS"},{"d":"C","sr":6,"n":"","r":"C1006","m":[77,77,87,81,71,72],"t":465,"p":77.5,"s":"OK","o":"PASS"},{"d":"C","sr":7,"n":"","r":"C1007","m":[73,82,79,62,68,69],"t":433,"p":72.16,"s":"OK","o":"PASS"},{"d":"C","sr":8,"n":"","r":"C1008","m":[72,81,81,77,70,67],"t":448,"p":74.66,"s":"OK","o":"PASS"},{"d":"C","sr":9,"n":"","r":"C1009","m":[89,86,90,90,79,86],"t":520,"p":86.66,"s":"OK","o":"PASS"},{"d":"C","sr":10,"n":"","r":"C1010","m":[84,86,83,77,71,85],"t":486,"p":81.0,"s":"OK","o":"PASS"},{"d":"C","sr":11,"n":"","r":"C1011","m":[79,80,85,70,71,76],"t":461,"p":76.83,"s":"OK","o":"PASS"},{"d":"C","sr":12,"n":"","r":"C1012","m":[82,66,83,74,66,78],"t":449,"p":74.83,"s":"OK","o":"PASS"},{"d":"C","sr":13,"n":"","r":"C1013","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null},{"d":"C","sr":14,"n":"","r":"C1014","m":[81,65,88,71,67,78],"t":450,"p":75.0,"s":"OK","o":"PASS"},{"d":"C","sr":15,"n":"","r":"C1015","m":[82,75,88,63,70,69],"t":447,"p":74.5,"s":"OK","o":"PASS"},{"d":"C","sr":16,"n":"","r":"C1016","m":[81,88,90,94,79,90],"t":522,"p":87.0,"s":"OK","o":"PASS"},{"d":"C","sr":17,"n":"","r":"C1017","m":[82,81,86,87,81,83],"t":500,"p":83.33,"s":"OK","o":"PASS"},{"d":"C","sr":18,"n":"","r":"C1018","m":[74,56,92,68,69,78],"t":437,"p":72.83,"s":"OK","o":"PASS"},{"d":"C","sr":19,"n":"","r":"C1019","m":[71,59,88,75,79,58],"t":430,"p":71.66,"s":"OK","o":"PASS"},{"d":"C","sr":20,"n":"","r":"C1020","m":[56,57,88,81,70,61],"t":413,"p":68.83,"s":"OK","o":"PASS"},{"d":"C","sr":21,"n":"","r":"C1021","m":[55,64,80,63,62,61],"t":385,"p":64.16,"s":"OK","o":"PASS"},{"d":"C","sr":22,"n":"","r":"C1022","m":[84,71,91,62,59,62],"t":429,"p":71.5,"s":"OK","o":"PASS"},{"d":"C","sr":23,"n":"","r":"C1023","m":[74,79,92,48,70,62],"t":425,"p":70.83,"s":"OK","o":"PASS"},{"d":"C","sr":24,"n":"","r":"C1024","m":[91,90,94,93,77,82],"t":527,"p":87.83,"s":"OK","o":"PASS"},{"d":"C","sr":25,"n":"","r":"C1025","m":[83,77,94,81,86,77],"t":498,"p":83.0,"s":"OK","o":"PASS"},{"d":"C","sr":26,"n":"","r":"C1026","m":[64,65,90,76,71,58],"t":424,"p":70.66,"s":"OK","o":"PASS"},{"d":"C","sr":27,"n":"","r":"C1027","m":[54,49,73,52,54,55],"t":337,"p":56.16,"s":"OK","o":"PASS"},{"d":"C","sr":28,"n":"","r":"C1028","m":[83,72,90,77,86,79],"t":487,"p":81.16,"s":"OK","o":"PASS"},{"d":"C","sr":29,"n":"","r":"C1029","m":[47,38,90,44,56,53],"t":328,"p":54.66,"s":"OK","o":"PASS"},{"d":"C","sr":30,"n":"","r":"C1030","m":[91,85,93,83,83,97],"t":532,"p":88.66,"s":"OK","o":"PASS"},{"d":"C","sr":31,"n":"","r":"C1031","m":[68,52,69,46,72,74],"t":381,"p":63.5,"s":"OK","o":"PASS"},{"d":"C","sr":32,"n":"","r":"C1032","m":[84,84,90,76,88,79],"t":501,"p":83.5,"s":"OK","o":"PASS"},{"d":"C","sr":33,"n":"","r":"C1033","m":[74,80,85,61,87,81],"t":468,"p":78.0,"s":"OK","o":"PASS"},{"d":"C","sr":34,"n":"","r":"C1034","m":[78,88,90,69,80,81],"t":446,"p":74.33,"s":"OK","o":"PASS"},{"d":"C","sr":35,"n":"","r":"C1035","m":[90,93,90,99,98,98],"t":568,"p":94.66,"s":"OK","o":"PASS"},{"d":"C","sr":36,"n":"","r":"C1036","m":[52,48,84,33,25,52],"t":294,"p":49.0,"s":"OK","o":"FAIL"},{"d":"C","sr":37,"n":"","r":"C1037","m":[69,46,78,63,60,60],"t":376,"p":62.66,"s":"OK","o":"PASS"},{"d":"C","sr":38,"n":"","r":"C1038","m":[78,58,79,54,72,67],"t":408,"p":68.0,"s":"OK","o":"PASS"},{"d":"C","sr":39,"n":"","r":"C1039","m":[76,69,83,73,80,77],"t":458,"p":76.33,"s":"OK","o":"PASS"},{"d":"C","sr":40,"n":"","r":"C1040","m":[68,54,87,59,69,63],"t":400,"p":66.66,"s":"OK","o":"PASS"},{"d":"C","sr":41,"n":"","r":"C1041","m":[62,53,88,61,69,66],"t":399,"p":66.5,"s":"OK","o":"PASS"},{"d":"C","sr":42,"n":"","r":"C1042","m":[71,58,90,60,68,60],"t":407,"p":67.83,"s":"OK","o":"PASS"},{"d":"C","sr":43,"n":"","r":"C1043","m":[61,43,68,56,57,59],"t":344,"p":57.33,"s":"OK","o":"PASS"},{"d":"C","sr":44,"n":"","r":"C1044","m":[72,74,85,60,71,66],"t":428,"p":71.33,"s":"OK","o":"PASS"},{"d":"C","sr":45,"n":"","r":"C1045","m":[90,90,93,81,92,82],"t":528,"p":88.0,"s":"OK","o":"PASS"},{"d":"C","sr":46,"n":"","r":"C1046","m":[35,30,52,44,33,38],"t":232,"p":38.66,"s":"OK","o":"PASS"},{"d":"C","sr":47,"n":"","r":"C1047","m":[71,64,88,57,78,67],"t":425,"p":70.83,"s":"OK","o":"PASS"},{"d":"C","sr":48,"n":"","r":"C1048","m":[85,87,90,71,78,82],"t":493,"p":82.16,"s":"OK","o":"PASS"},{"d":"C","sr":49,"n":"","r":"C1049","m":[68,76,85,61,81,79],"t":450,"p":75.0,"s":"OK","o":"PASS"},{"d":"C","sr":50,"n":"","r":"C1050","m":[79,90,90,94,90,98],"t":541,"p":90.16,"s":"OK","o":"PASS"},{"d":"C","sr":51,"n":"","r":"C1051","m":[57,39,75,71,71,61],"t":374,"p":62.33,"s":"OK","o":"PASS"},{"d":"C","sr":52,"n":"","r":"C1052","m":[85,48,90,93,75,70],"t":461,"p":76.83,"s":"OK","o":"PASS"},{"d":"C","sr":53,"n":"","r":"C1053","m":[45,42,59,45,54,52],"t":297,"p":49.5,"s":"OK","o":"PASS"},{"d":"C","sr":54,"n":"","r":"C1054","m":[49,40,72,44,50,61],"t":316,"p":52.66,"s":"OK","o":"PASS"},{"d":"C","sr":55,"n":"","r":"C1055","m":[70,64,89,55,73,52],"t":403,"p":67.16,"s":"OK","o":"PASS"},{"d":"C","sr":56,"n":"","r":"C1056","m":[91,84,92,79,91,88],"t":525,"p":87.5,"s":"OK","o":"PASS"},{"d":"C","sr":57,"n":"","r":"C1057","m":[84,67,94,60,80,78],"t":443,"p":73.83,"s":"OK","o":"PASS"},{"d":"C","sr":58,"n":"","r":"C1058","m":[82,81,87,83,84,91],"t":508,"p":84.66,"s":"OK","o":"PASS"},{"d":"C","sr":59,"n":"","r":"C1059","m":[87,88,91,87,89,89],"t":531,"p":88.5,"s":"OK","o":"PASS"},{"d":"C","sr":60,"n":"","r":"C1060","m":[79,68,82,54,68,83],"t":434,"p":72.33,"s":"OK","o":"PASS"},{"d":"C","sr":61,"n":"","r":"C1061","m":[81,89,90,82,88,91],"t":521,"p":86.83,"s":"OK","o":"PASS"},{"d":"C","sr":62,"n":"","r":"C1062","m":[84,88,91,80,80,87],"t":510,"p":85.0,"s":"OK","o":"PASS"},{"d":"C","sr":63,"n":"","r":"C1063","m":[58,45,59,43,44,62],"t":311,"p":51.83,"s":"OK","o":"PASS"},{"d":"D","sr":1,"n":"","r":"D1001","m":[66,44,54,39,42,55],"t":300,"p":50.0,"s":"OK","o":"PASS"},{"d":"D","sr":2,"n":"","r":"D1002","m":[55,32,46,36,45,60],"t":274,"p":45.67,"s":"OK","o":"FAIL"},{"d":"D","sr":3,"n":"","r":"D1003","m":[73,63,73,68,57,77],"t":411,"p":68.5,"s":"OK","o":"PASS"},{"d":"D","sr":4,"n":"","r":"D1004","m":[66,45,64,59,54,70],"t":358,"p":59.67,"s":"OK","o":"PASS"},{"d":"D","sr":5,"n":"","r":"D1005","m":[76,72,87,70,65,72],"t":442,"p":73.67,"s":"OK","o":"PASS"},{"d":"D","sr":6,"n":"","r":"D1006","m":[73,59,80,68,58,81],"t":419,"p":69.83,"s":"OK","o":"PASS"},{"d":"D","sr":7,"n":"","r":"D1007","m":[52,38,51,38,53,54],"t":286,"p":47.67,"s":"OK","o":"PASS"},{"d":"D","sr":8,"n":"","r":"D1008","m":[54,38,52,44,48,56],"t":292,"p":48.67,"s":"OK","o":"PASS"},{"d":"D","sr":9,"n":"","r":"D1009","m":[69,50,70,48,52,69],"t":358,"p":59.67,"s":"OK","o":"PASS"},{"d":"D","sr":10,"n":"","r":"D1010","m":[72,55,63,49,61,69],"t":369,"p":61.5,"s":"OK","o":"PASS"},{"d":"D","sr":11,"n":"","r":"D1011","m":[75,75,84,50,83,80],"t":447,"p":74.5,"s":"OK","o":"PASS"},{"d":"D","sr":12,"n":"","r":"D1012","m":[76,58,77,48,69,72],"t":400,"p":66.67,"s":"OK","o":"PASS"},{"d":"D","sr":13,"n":"","r":"D1013","m":[71,47,70,47,53,60],"t":348,"p":58.0,"s":"OK","o":"PASS"},{"d":"D","sr":14,"n":"","r":"D1014","m":[50,42,68,46,51,64],"t":321,"p":53.5,"s":"OK","o":"PASS"},{"d":"D","sr":15,"n":"","r":"D1015","m":[59,60,60,53,58,51],"t":341,"p":56.83,"s":"OK","o":"PASS"},{"d":"D","sr":16,"n":"","r":"D1016","m":[68,53,64,53,60,61],"t":359,"p":59.83,"s":"OK","o":"PASS"},{"d":"D","sr":17,"n":"","r":"D1017","m":[70,67,77,47,59,77],"t":397,"p":66.17,"s":"OK","o":"PASS"},{"d":"D","sr":18,"n":"","r":"D1018","m":[84,88,76,87,83,92],"t":510,"p":85.0,"s":"OK","o":"PASS"},{"d":"D","sr":19,"n":"","r":"D1019","m":[87,97,91,95,96,98],"t":564,"p":94.0,"s":"OK","o":"PASS"},{"d":"D","sr":20,"n":"","r":"D1020","m":[32,38,46,38,39,38],"t":231,"p":38.5,"s":"OK","o":"FAIL"},{"d":"D","sr":21,"n":"","r":"D1021","m":[61,51,56,51,46,44],"t":309,"p":51.5,"s":"OK","o":"PASS"},{"d":"D","sr":22,"n":"","r":"D1022","m":[57,63,66,61,66,55],"t":368,"p":61.33,"s":"OK","o":"PASS"},{"d":"D","sr":23,"n":"","r":"D1023","m":[68,71,83,68,79,81],"t":450,"p":75.0,"s":"OK","o":"PASS"},{"d":"D","sr":24,"n":"","r":"D1024","m":[69,64,68,63,61,78],"t":403,"p":67.17,"s":"OK","o":"PASS"},{"d":"D","sr":25,"n":"","r":"D1025","m":[63,72,74,75,78,44],"t":406,"p":67.67,"s":"OK","o":"PASS"},{"d":"D","sr":26,"n":"","r":"D1026","m":[72,80,90,74,88,76],"t":480,"p":80.0,"s":"OK","o":"PASS"},{"d":"D","sr":27,"n":"","r":"D1027","m":[77,79,74,67,82,87],"t":466,"p":77.67,"s":"OK","o":"PASS"},{"d":"D","sr":28,"n":"","r":"D1028","m":[53,54,68,62,59,60],"t":356,"p":59.33,"s":"OK","o":"PASS"},{"d":"D","sr":29,"n":"","r":"D1029","m":[59,57,62,62,54,53],"t":347,"p":57.83,"s":"OK","o":"PASS"},{"d":"D","sr":30,"n":"","r":"D1030","m":[42,36,41,54,52,42],"t":267,"p":44.5,"s":"OK","o":"PASS"},{"d":"D","sr":31,"n":"","r":"D1031","m":[44,51,50,57,47,45],"t":294,"p":49.0,"s":"OK","o":"PASS"},{"d":"D","sr":32,"n":"","r":"D1032","m":[62,49,67,60,62,57],"t":357,"p":59.5,"s":"OK","o":"PASS"},{"d":"D","sr":33,"n":"","r":"D1033","m":[48,55,66,61,57,60],"t":347,"p":57.83,"s":"OK","o":"PASS"},{"d":"D","sr":34,"n":"","r":"D1034","m":[59,76,72,73,70,64],"t":414,"p":69.0,"s":"OK","o":"PASS"},{"d":"D","sr":35,"n":"","r":"D1035","m":[71,62,73,67,69,61],"t":403,"p":67.17,"s":"OK","o":"PASS"},{"d":"D","sr":36,"n":"","r":"D1036","m":[44,46,49,48,51,42],"t":280,"p":46.67,"s":"OK","o":"PASS"},{"d":"D","sr":37,"n":"","r":"D1037","m":[59,53,54,60,55,64],"t":345,"p":57.5,"s":"OK","o":"PASS"},{"d":"D","sr":38,"n":"","r":"D1038","m":[29,33,38,37,39,34],"t":210,"p":35.0,"s":"OK","o":"FAIL"},{"d":"D","sr":39,"n":"","r":"D1039","m":[63,55,67,60,53,66],"t":364,"p":60.67,"s":"OK","o":"PASS"},{"d":"D","sr":40,"n":"","r":"D1040","m":[29,36,54,57,47,48],"t":271,"p":45.17,"s":"OK","o":"FAIL"},{"d":"D","sr":41,"n":"","r":"D1041","m":[48,54,55,60,55,49],"t":321,"p":53.5,"s":"OK","o":"PASS"},{"d":"D","sr":42,"n":"","r":"D1042","m":[50,64,51,68,56,57],"t":346,"p":57.67,"s":"OK","o":"PASS"},{"d":"D","sr":43,"n":"","r":"D1043","m":[60,55,64,57,57,59],"t":352,"p":58.67,"s":"OK","o":"PASS"},{"d":"D","sr":44,"n":"","r":"D1044","m":[80,85,66,69,74,83],"t":457,"p":76.17,"s":"OK","o":"PASS"},{"d":"D","sr":45,"n":"","r":"D1045","m":[78,75,65,65,59,75],"t":417,"p":69.5,"s":"OK","o":"PASS"},{"d":"D","sr":46,"n":"","r":"D1046","m":[47,40,50,38,42,49],"t":266,"p":44.33,"s":"OK","o":"PASS"},{"d":"D","sr":47,"n":"","r":"D1047","m":[79,69,82,71,69,61],"t":431,"p":71.83,"s":"OK","o":"PASS"},{"d":"D","sr":48,"n":"","r":"D1048","m":[69,63,73,59,65,61],"t":390,"p":65.0,"s":"OK","o":"PASS"},{"d":"D","sr":49,"n":"","r":"D1049","m":[36,38,39,35,32,31],"t":211,"p":35.17,"s":"OK","o":"FAIL"},{"d":"D","sr":50,"n":"","r":"D1050","m":[61,64,67,51,62,62],"t":367,"p":61.17,"s":"OK","o":"PASS"},{"d":"D","sr":51,"n":"","r":"D1051","m":[56,59,66,49,62,56],"t":348,"p":58.0,"s":"OK","o":"PASS"},{"d":"D","sr":52,"n":"","r":"D1052","m":[69,62,67,61,71,78],"t":408,"p":68.0,"s":"OK","o":"PASS"},{"d":"D","sr":53,"n":"","r":"D1053","m":[59,72,74,64,65,71],"t":405,"p":67.5,"s":"OK","o":"PASS"},{"d":"E","sr":1,"n":"","r":"E01001","m":[56,51,48,42,52,49],"t":298,"p":49.6,"s":"OK","o":"PASS"},{"d":"E","sr":2,"n":"","r":"E01002","m":[52,64,49,31,33,50],"t":279,"p":46.5,"s":"OK","o":"FAIL"},{"d":"E","sr":3,"n":"","r":"E01003","m":[43,47,55,36,34,49],"t":264,"p":44.0,"s":"OK","o":"FAIL"},{"d":"E","sr":4,"n":"","r":"E01004","m":[61,59,49,63,41,56],"t":329,"p":54.8,"s":"OK","o":"PASS"},{"d":"E","sr":5,"n":"","r":"E01005","m":[61,62,66,38,38,50],"t":315,"p":52.5,"s":"OK","o":"PASS"},{"d":"E","sr":6,"n":"","r":"E01006","m":[41,39,30,33,34,40],"t":217,"p":36.1,"s":"OK","o":"FAIL"},{"d":"E","sr":7,"n":"","r":"E01007","m":[40,38,38,32,34,40],"t":222,"p":37.0,"s":"OK","o":"FAIL"},{"d":"E","sr":8,"n":"","r":"E01008","m":[32,42,35,33,30,35],"t":207,"p":34.5,"s":"OK","o":"FAIL"},{"d":"E","sr":9,"n":"","r":"E01009","m":[69,64,84,59,54,68],"t":398,"p":66.3,"s":"OK","o":"PASS"},{"d":"E","sr":10,"n":"","r":"E01010","m":[74,71,79,66,56,78],"t":424,"p":70.6,"s":"OK","o":"PASS"},{"d":"E","sr":11,"n":"","r":"E01011","m":[51,48,39,37,37,45],"t":257,"p":42.8,"s":"OK","o":"PASS"},{"d":"E","sr":12,"n":"","r":"E01012","m":[45,48,44,35,47,46],"t":265,"p":44.1,"s":"OK","o":"PASS"},{"d":"E","sr":13,"n":"","r":"E01013","m":[68,74,71,39,44,60],"t":356,"p":59.3,"s":"OK","o":"PASS"},{"d":"E","sr":14,"n":"","r":"E01014","m":[50,41,42,38,45,53],"t":269,"p":44.8,"s":"OK","o":"PASS"},{"d":"E","sr":15,"n":"","r":"E01015","m":[71,66,59,38,48,67],"t":349,"p":58.1,"s":"OK","o":"PASS"},{"d":"E","sr":16,"n":"","r":"E01016","m":[52,77,85,51,47,77],"t":389,"p":64.8,"s":"OK","o":"PASS"},{"d":"E","sr":17,"n":"","r":"E01017","m":[42,42,23,41,34,39],"t":221,"p":36.8,"s":"OK","o":"FAIL"},{"d":"E","sr":18,"n":"","r":"E01018","m":[56,45,23,36,38,42],"t":245,"p":40.5,"s":"OK","o":"FAIL"},{"d":"E","sr":19,"n":"","r":"E01019","m":[41,37,31,35,38,45],"t":227,"p":37.8,"s":"OK","o":"FAIL"},{"d":"E","sr":20,"n":"","r":"E01020","m":[53,41,45,46,35,39],"t":259,"p":43.1,"s":"OK","o":"PASS"},{"d":"E","sr":21,"n":"","r":"E01021","m":[70,63,75,51,79,83],"t":421,"p":70.1,"s":"OK","o":"PASS"},{"d":"E","sr":22,"n":"","r":"E01022","m":[62,62,54,44,41,58],"t":321,"p":53.5,"s":"OK","o":"PASS"},{"d":"E","sr":23,"n":"","r":"E01023","m":[64,57,72,43,43,61],"t":340,"p":56.6,"s":"OK","o":"PASS"},{"d":"E","sr":24,"n":"","r":"E01024","m":[50,43,50,43,40,57],"t":283,"p":47.1,"s":"OK","o":"PASS"},{"d":"E","sr":25,"n":"","r":"E01025","m":[64,53,83,55,63,64],"t":382,"p":63.6,"s":"OK","o":"PASS"},{"d":"E","sr":26,"n":"","r":"E01026","m":[71,76,67,41,55,63],"t":373,"p":62.1,"s":"OK","o":"PASS"},{"d":"E","sr":27,"n":"","r":"E01027","m":[31,35,37,33,33,47],"t":216,"p":36.0,"s":"OK","o":"FAIL"},{"d":"E","sr":28,"n":"","r":"E01028","m":[31,43,22,40,40,45],"t":221,"p":36.8,"s":"OK","o":"FAIL"},{"d":"E","sr":29,"n":"","r":"E01029","m":[37,48,43,43,39,56],"t":266,"p":44.3,"s":"OK","o":"PASS"},{"d":"E","sr":30,"n":"","r":"E01030","m":[68,68,56,47,47,72],"t":358,"p":59.6,"s":"OK","o":"PASS"},{"d":"E","sr":31,"n":"","r":"E01031","m":[52,73,77,56,54,72],"t":384,"p":64.0,"s":"OK","o":"PASS"},{"d":"E","sr":32,"n":"","r":"E01032","m":[74,78,69,82,64,68],"t":435,"p":72.5,"s":"OK","o":"PASS"},{"d":"E","sr":33,"n":"","r":"E01033","m":[61,53,61,49,67,80],"t":371,"p":61.8,"s":"OK","o":"PASS"},{"d":"E","sr":34,"n":"","r":"E01034","m":[39,50,39,40,43,44],"t":255,"p":42.5,"s":"OK","o":"PASS"},{"d":"E","sr":35,"n":"","r":"E01035","m":[67,64,66,57,50,54],"t":358,"p":59.6,"s":"OK","o":"PASS"},{"d":"E","sr":36,"n":"","r":"E01036","m":[22,29,21,22,31,23],"t":148,"p":24.6,"s":"OK","o":"FAIL"},{"d":"E","sr":37,"n":"","r":"E01037","m":[81,83,82,77,66,70],"t":459,"p":76.5,"s":"OK","o":"PASS"},{"d":"E","sr":38,"n":"","r":"E01038","m":[47,46,40,37,38,48],"t":256,"p":42.6,"s":"OK","o":"PASS"},{"d":"E","sr":39,"n":"","r":"E01039","m":[42,59,49,57,38,44],"t":289,"p":48.1,"s":"OK","o":"PASS"},{"d":"E","sr":40,"n":"","r":"E01040","m":[49,46,40,22,36,34],"t":237,"p":39.5,"s":"OK","o":"FAIL"},{"d":"E","sr":41,"n":"","r":"E01041","m":[37,31,40,37,42,47],"t":234,"p":39.0,"s":"OK","o":"PASS"},{"d":"E","sr":42,"n":"","r":"E01042","m":[35,40,38,36,36,41],"t":226,"p":37.6,"s":"OK","o":"PASS"},{"d":"E","sr":43,"n":"","r":"N.S.O","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"NSO","o":null},{"d":"E","sr":44,"n":"","r":"E01043","m":[60,60,76,65,52,58],"t":371,"p":61.8,"s":"OK","o":"PASS"},{"d":"E","sr":45,"n":"","r":"E01044","m":[50,59,64,42,50,47],"t":312,"p":52.0,"s":"OK","o":"PASS"},{"d":"E","sr":46,"n":"","r":"E01045","m":[28,26,35,32,41,36],"t":198,"p":33.0,"s":"OK","o":"FAIL"},{"d":"E","sr":47,"n":"","r":"E01046","m":[55,45,49,58,52,49],"t":308,"p":51.3,"s":"OK","o":"PASS"},{"d":"E","sr":48,"n":"","r":"E01047","m":[52,58,37,62,33,59],"t":301,"p":50.1,"s":"OK","o":"PASS"},{"d":"E","sr":49,"n":"","r":"E01048","m":[43,37,35,25,28,46],"t":214,"p":35.6,"s":"OK","o":"PASS"},{"d":"E","sr":50,"n":"","r":"E01049","m":[58,65,73,49,48,65],"t":358,"p":59.6,"s":"OK","o":"PASS"},{"d":"E","sr":51,"n":"","r":"E01050","m":[50,56,62,45,46,60],"t":319,"p":53.1,"s":"OK","o":"PASS"},{"d":"E","sr":52,"n":"","r":"E01051","m":[32,42,35,37,45,43],"t":234,"p":39.0,"s":"OK","o":"FAIL"},{"d":"E","sr":53,"n":"","r":"E01052","m":[68,63,79,60,71,67],"t":408,"p":68.0,"s":"OK","o":"PASS"},{"d":"E","sr":54,"n":"","r":"E01053","m":[49,46,49,37,34,39],"t":254,"p":42.3,"s":"OK","o":"FAIL"},{"d":"E","sr":55,"n":"","r":"E01054","m":[59,54,51,63,50,73],"t":350,"p":58.3,"s":"OK","o":"PASS"},{"d":"E","sr":56,"n":"","r":"E01055","m":[57,60,67,36,44,64],"t":325,"p":54.1,"s":"OK","o":"PASS"},{"d":"E","sr":57,"n":"","r":"E01056","m":[44,38,43,42,36,51],"t":254,"p":42.3,"s":"OK","o":"PASS"},{"d":"G","sr":1,"n":"","r":"1001","m":[64,61,55,49,55,44],"t":328,"p":54.66,"s":"OK","o":"PASS"},{"d":"G","sr":2,"n":"","r":"1002","m":[47,49,41,24,37,36],"t":234,"p":39.0,"s":"OK","o":"FAIL"},{"d":"G","sr":3,"n":"","r":"1003","m":[34,35,29,24,31,30],"t":183,"p":30.5,"s":"OK","o":"FAIL"},{"d":"G","sr":4,"n":"","r":"1004","m":[73,77,57,54,49,46],"t":356,"p":59.33,"s":"OK","o":"PASS"},{"d":"G","sr":5,"n":"","r":"1005","m":[40,38,32,39,37,33],"t":219,"p":36.5,"s":"OK","o":"FAIL"},{"d":"G","sr":6,"n":"","r":"1006","m":[46,40,39,40,38,38],"t":241,"p":40.16,"s":"OK","o":"PASS"},{"d":"G","sr":7,"n":"","r":"1007","m":[55,61,58,59,56,46],"t":335,"p":55.83,"s":"OK","o":"PASS"},{"d":"G","sr":8,"n":"","r":"1008","m":[56,63,40,42,38,43],"t":282,"p":47.0,"s":"OK","o":"PASS"},{"d":"G","sr":9,"n":"","r":"1009","m":[40,42,30,33,34,33],"t":212,"p":35.33,"s":"OK","o":"FAIL"},{"d":"G","sr":10,"n":"","r":"1010","m":[80,88,77,73,67,96],"t":481,"p":80.16,"s":"OK","o":"PASS"},{"d":"G","sr":11,"n":"","r":"1011","m":[64,69,59,41,43,54],"t":330,"p":55.0,"s":"OK","o":"PASS"},{"d":"G","sr":12,"n":"","r":"1012","m":[57,52,45,38,43,46],"t":330,"p":55.0,"s":"OK","o":"PASS"},{"d":"G","sr":13,"n":"","r":"1013","m":[59,63,60,41,38,42],"t":303,"p":50.5,"s":"OK","o":"PASS"},{"d":"G","sr":14,"n":"","r":"1014","m":[68,69,63,46,45,47],"t":338,"p":56.33,"s":"OK","o":"PASS"},{"d":"G","sr":15,"n":"","r":"1015","m":[48,50,52,34,37,34],"t":255,"p":42.5,"s":"OK","o":"FAIL"},{"d":"G","sr":16,"n":"","r":"1016","m":[65,62,64,45,59,47],"t":342,"p":57.0,"s":"OK","o":"PASS"},{"d":"G","sr":17,"n":"","r":"1017","m":[52,59,56,43,41,44],"t":295,"p":49.16,"s":"OK","o":"PASS"},{"d":"G","sr":18,"n":"","r":"1018","m":[58,67,61,40,45,48],"t":319,"p":53.16,"s":"OK","o":"PASS"},{"d":"G","sr":19,"n":"","r":"1019","m":[53,62,56,41,45,51],"t":308,"p":51.33,"s":"OK","o":"PASS"},{"d":"G","sr":20,"n":"","r":"1020","m":[69,78,71,52,59,55],"t":384,"p":64.0,"s":"OK","o":"PASS"},{"d":"G","sr":21,"n":"","r":"1021","m":[81,79,66,49,65,63],"t":403,"p":67.16,"s":"OK","o":"PASS"},{"d":"G","sr":22,"n":"","r":"1022","m":[51,61,77,63,57,51],"t":360,"p":60.0,"s":"OK","o":"PASS"},{"d":"G","sr":23,"n":"","r":"1023","m":[58,67,62,50,41,49],"t":327,"p":54.5,"s":"OK","o":"PASS"},{"d":"G","sr":24,"n":"","r":"1024","m":[50,53,47,37,41,43],"t":271,"p":45.16,"s":"OK","o":"PASS"},{"d":"G","sr":25,"n":"","r":"1025","m":[24,35,31,28,37,38],"t":193,"p":32.16,"s":"OK","o":"FAIL"},{"d":"G","sr":26,"n":"","r":"1026","m":[84,80,68,59,47,65],"t":403,"p":67.16,"s":"OK","o":"PASS"},{"d":"G","sr":27,"n":"","r":"1027","m":[66,68,58,37,42,44],"t":315,"p":52.5,"s":"OK","o":"PASS"},{"d":"G","sr":28,"n":"","r":"1028","m":[65,66,67,44,47,48],"t":336,"p":56.0,"s":"OK","o":"PASS"},{"d":"G","sr":29,"n":"","r":"1029","m":[67,73,66,44,40,48],"t":338,"p":56.33,"s":"OK","o":"PASS"},{"d":"G","sr":30,"n":"","r":"1030","m":[51,60,63,33,34,45],"t":286,"p":47.66,"s":"OK","o":"FAIL"},{"d":"G","sr":31,"n":"","r":"1031","m":[33,48,41,23,32,43],"t":220,"p":36.66,"s":"OK","o":"FAIL"},{"d":"G","sr":32,"n":"","r":"1032","m":[63,75,59,39,34,54],"t":324,"p":54.0,"s":"OK","o":"FAIL"},{"d":"G","sr":33,"n":"","r":"1033","m":[23,null,null,26,30,24],"t":103,"p":17.16,"s":"PARTIAL","o":"FAIL"},{"d":"G","sr":34,"n":"","r":"1034","m":[65,71,69,43,56,50],"t":354,"p":59.0,"s":"OK","o":"PASS"},{"d":"G","sr":35,"n":"","r":"1035","m":[80,86,75,54,57,65],"t":417,"p":69.5,"s":"OK","o":"PASS"},{"d":"G","sr":36,"n":"","r":"1036","m":[21,22,24,27,9,25],"t":128,"p":21.33,"s":"OK","o":"FAIL"},{"d":"G","sr":37,"n":"","r":"1037","m":[51,65,51,61,37,51],"t":316,"p":52.66,"s":"OK","o":"PASS"},{"d":"G","sr":38,"n":"","r":"1038","m":[65,75,61,38,40,50],"t":329,"p":54.83,"s":"OK","o":"PASS"},{"d":"G","sr":39,"n":"","r":"1039","m":[37,35,31,33,26,39],"t":201,"p":33.5,"s":"OK","o":"FAIL"},{"d":"G","sr":40,"n":"","r":"1040","m":[38,35,36,33,41,48],"t":231,"p":38.5,"s":"OK","o":"FAIL"},{"d":"G","sr":41,"n":"","r":"1041","m":[50,62,62,29,38,44],"t":285,"p":47.5,"s":"OK","o":"FAIL"},{"d":"G","sr":42,"n":"","r":"1042","m":[76,79,64,35,40,46],"t":334,"p":55.66,"s":"OK","o":"PASS"},{"d":"G","sr":43,"n":"","r":"1043","m":[53,68,67,37,52,51],"t":328,"p":54.66,"s":"OK","o":"PASS"},{"d":"G","sr":44,"n":"","r":"1044","m":[55,58,53,38,43,43],"t":290,"p":48.33,"s":"OK","o":"PASS"},{"d":"G","sr":45,"n":"","r":"1045","m":[39,22,26,24,23,31],"t":165,"p":27.5,"s":"OK","o":"FAIL"},{"d":"G","sr":46,"n":"","r":"1046","m":[30,25,30,28,33,35],"t":181,"p":30.16,"s":"OK","o":"FAIL"},{"d":"G","sr":47,"n":"","r":"1047","m":[59,56,57,40,16,39],"t":267,"p":44.5,"s":"OK","o":"FAIL"},{"d":"H","sr":1,"n":"","r":"1001","m":[69,72,42,42,56,64],"t":345,"p":57.5,"s":"OK","o":"PASS"},{"d":"H","sr":2,"n":"","r":"1002","m":[56,77,31,36,39,47],"t":286,"p":47.67,"s":"OK","o":"FAIL"},{"d":"H","sr":3,"n":"","r":"1003","m":[38,40,33,25,41,41],"t":218,"p":36.33,"s":"OK","o":"FAIL"},{"d":"H","sr":4,"n":"","r":"1004","m":[28,25,24,24,11,24],"t":136,"p":22.67,"s":"OK","o":"FAIL"},{"d":"H","sr":5,"n":"","r":"1005","m":[70,59,42,35,52,48],"t":306,"p":51.0,"s":"OK","o":"PASS"},{"d":"H","sr":6,"n":"","r":"1006","m":[70,46,44,39,47,41],"t":287,"p":47.83,"s":"OK","o":"PASS"},{"d":"H","sr":7,"n":"","r":"1007","m":[83,76,78,42,57,67],"t":403,"p":67.17,"s":"OK","o":"PASS"},{"d":"H","sr":8,"n":"","r":"1008","m":[68,68,43,35,48,43],"t":316,"p":52.67,"s":"OK","o":"PASS"},{"d":"H","sr":9,"n":"","r":"1009","m":[75,84,64,41,57,62],"t":383,"p":63.83,"s":"OK","o":"PASS"},{"d":"H","sr":10,"n":"","r":"1010","m":[67,72,58,37,56,47],"t":337,"p":56.17,"s":"OK","o":"PASS"},{"d":"H","sr":11,"n":"","r":"1011","m":[71,74,40,35,49,58],"t":327,"p":54.5,"s":"OK","o":"PASS"},{"d":"H","sr":12,"n":"","r":"1012","m":[46,53,36,31,21,44],"t":231,"p":38.5,"s":"OK","o":"FAIL"},{"d":"H","sr":13,"n":"","r":"1013","m":[49,45,41,35,49,53],"t":272,"p":45.33,"s":"OK","o":"PASS"},{"d":"H","sr":14,"n":"","r":"1014","m":[57,69,43,43,52,52],"t":310,"p":51.67,"s":"OK","o":"PASS"},{"d":"H","sr":15,"n":"","r":"1015","m":[63,65,46,36,49,46],"t":305,"p":50.83,"s":"OK","o":"PASS"},{"d":"H","sr":16,"n":"","r":"1016","m":[63,71,40,45,63,61],"t":343,"p":57.17,"s":"OK","o":"PASS"},{"d":"H","sr":17,"n":"","r":"1017","m":[49,46,27,32,54,40],"t":248,"p":41.33,"s":"OK","o":"FAIL"},{"d":"H","sr":18,"n":"","r":"1018","m":[35,35,26,30,43,37],"t":206,"p":34.33,"s":"OK","o":"FAIL"},{"d":"H","sr":19,"n":"","r":"1019","m":[70,81,67,56,60,58],"t":392,"p":65.33,"s":"OK","o":"PASS"},{"d":"H","sr":20,"n":"","r":"1020","m":[86,83,68,45,59,62],"t":403,"p":67.17,"s":"OK","o":"PASS"},{"d":"H","sr":21,"n":"","r":"1021","m":[36,35,32,38,44,48],"t":233,"p":38.83,"s":"OK","o":"FAIL"},{"d":"H","sr":22,"n":"","r":"1022","m":[39,35,43,40,40,33],"t":230,"p":38.33,"s":"OK","o":"FAIL"},{"d":"H","sr":23,"n":"","r":"1023","m":[66,45,64,44,48,51],"t":314,"p":52.33,"s":"OK","o":"PASS"},{"d":"H","sr":24,"n":"","r":"1024","m":[83,70,62,68,82,76],"t":441,"p":73.5,"s":"OK","o":"PASS"},{"d":"H","sr":25,"n":"","r":"1025","m":[32,25,38,29,33,26],"t":183,"p":30.5,"s":"OK","o":"FAIL"},{"d":"H","sr":26,"n":"","r":"1026","m":[60,52,24,39,44,48],"t":270,"p":45.0,"s":"OK","o":"FAIL"},{"d":"H","sr":27,"n":"","r":"1027","m":[76,79,84,61,61,68],"t":429,"p":71.5,"s":"OK","o":"PASS"},{"d":"H","sr":28,"n":"","r":"1028","m":[56,66,46,32,49,46],"t":295,"p":49.17,"s":"OK","o":"FAIL"},{"d":"H","sr":29,"n":"","r":"1029","m":[71,81,50,59,51,57],"t":369,"p":61.5,"s":"OK","o":"PASS"},{"d":"H","sr":30,"n":"","r":"1030","m":[57,65,46,50,46,58],"t":322,"p":53.67,"s":"OK","o":"PASS"},{"d":"H","sr":31,"n":"","r":"1031","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null},{"d":"H","sr":32,"n":"","r":"1032","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null},{"d":"H","sr":33,"n":"","r":"1033","m":[41,59,35,36,40,47],"t":258,"p":43.0,"s":"OK","o":"PASS"},{"d":"H","sr":34,"n":"","r":"1034","m":[37,63,45,42,44,51],"t":282,"p":47.0,"s":"OK","o":"PASS"},{"d":"H","sr":35,"n":"","r":"1035","m":[20,20,20,25,27,20],"t":132,"p":22.0,"s":"OK","o":"FAIL"},{"d":"H","sr":36,"n":"","r":"1036","m":[60,52,52,43,34,31],"t":272,"p":45.33,"s":"OK","o":"FAIL"},{"d":"H","sr":37,"n":"","r":"1037","m":[21,null,20,25,28,22],"t":116,"p":19.33,"s":"PARTIAL","o":"FAIL"},{"d":"H","sr":38,"n":"","r":"1038","m":[28,24,26,31,37,32],"t":178,"p":29.67,"s":"OK","o":"FAIL"},{"d":"H","sr":39,"n":"","r":"1039","m":[57,50,49,35,40,41],"t":272,"p":45.33,"s":"OK","o":"PASS"},{"d":"H","sr":40,"n":"","r":"1040","m":[27,35,24,33,9,27],"t":155,"p":25.83,"s":"OK","o":"FAIL"},{"d":"H","sr":41,"n":"","r":"1041","m":[22,20,27,22,8,23],"t":122,"p":20.33,"s":"OK","o":"FAIL"},{"d":"H","sr":42,"n":"","r":"1042","m":[30,28,27,30,8,30],"t":153,"p":25.5,"s":"OK","o":"FAIL"},{"d":"H","sr":43,"n":"","r":"1043","m":[29,27,42,24,40,40],"t":202,"p":33.67,"s":"OK","o":"FAIL"},{"d":"H","sr":44,"n":"","r":"1044","m":[30,28,29,37,43,40],"t":207,"p":34.5,"s":"OK","o":"FAIL"},{"d":"H","sr":45,"n":"","r":"1045","m":[57,52,43,41,43,41],"t":277,"p":46.17,"s":"OK","o":"PASS"},{"d":"H","sr":46,"n":"","r":"1046","m":[23,23,21,39,28,24],"t":158,"p":26.33,"s":"OK","o":"FAIL"},{"d":"H","sr":47,"n":"","r":"1047","m":[53,57,41,43,42,52],"t":288,"p":48.0,"s":"OK","o":"PASS"},{"d":"H","sr":48,"n":"","r":"1048","m":[80,76,58,64,50,60],"t":388,"p":64.67,"s":"OK","o":"PASS"},{"d":"H","sr":49,"n":"","r":"1049","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null},{"d":"H","sr":50,"n":"","r":"1050","m":[35,38,26,38,40,46],"t":223,"p":37.17,"s":"OK","o":"FAIL"},{"d":"H","sr":51,"n":"","r":"1051","m":[35,36,30,36,36,40],"t":213,"p":35.5,"s":"OK","o":"FAIL"},{"d":"H","sr":52,"n":"","r":"1052","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null},{"d":"H","sr":53,"n":"","r":"1053","m":[35,35,28,44,45,41],"t":228,"p":38.0,"s":"OK","o":"FAIL"},{"d":"H","sr":54,"n":"","r":"1054","m":[20,31,null,1,null,26],"t":78,"p":13.0,"s":"PARTIAL","o":"FAIL"},{"d":"H","sr":55,"n":"","r":"1055","m":[36,23,47,18,36,35],"t":195,"p":32.5,"s":"OK","o":"FAIL"},{"d":"H","sr":56,"n":"","r":"1056","m":[29,25,40,33,42,30],"t":199,"p":33.17,"s":"OK","o":"FAIL"},{"d":"H","sr":57,"n":"","r":"1057","m":[39,42,25,42,43,45],"t":236,"p":39.33,"s":"OK","o":"FAIL"},{"d":"H","sr":58,"n":"","r":"1058","m":[50,54,35,44,41,54],"t":278,"p":46.33,"s":"OK","o":"PASS"},{"d":"H","sr":59,"n":"","r":"1059","m":[44,48,29,41,38,47],"t":247,"p":41.17,"s":"OK","o":"FAIL"},{"d":"H","sr":60,"n":"","r":"1060","m":[55,67,40,43,42,52],"t":299,"p":49.83,"s":"OK","o":"PASS"},{"d":"H","sr":61,"n":"","r":"1061","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null},{"d":"H","sr":62,"n":"","r":"1062","m":[63,68,45,47,43,56],"t":322,"p":53.67,"s":"OK","o":"PASS"},{"d":"H","sr":63,"n":"","r":"1063","m":[49,46,36,44,46,57],"t":278,"p":46.33,"s":"OK","o":"PASS"},{"d":"H","sr":64,"n":"","r":"1064","m":[38,57,33,38,41,51],"t":258,"p":43.0,"s":"OK","o":"FAIL"},{"d":"H","sr":65,"n":"","r":"1065","m":[62,65,33,46,47,58],"t":311,"p":51.83,"s":"OK","o":"FAIL"},{"d":"H","sr":66,"n":"","r":"1066","m":[20,20,20,33,5,25],"t":123,"p":20.5,"s":"OK","o":"FAIL"},{"d":"H","sr":67,"n":"","r":"1067","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null},{"d":"H","sr":68,"n":"","r":"1068","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null},{"d":"H","sr":69,"n":"","r":"1069","m":[null,null,null,null,null,null],"t":null,"p":null,"s":"ABSENT","o":null}];
+const ANON_BUILD = true;
+
+/* ---------- Configuration (edit here if needed) ---------- */
+const DIVS = ['A','B','C','D','E','G','H'];
+const MEDIUM_OF = {A:'English',B:'English',C:'English',D:'English',E:'Marathi',G:'Marathi',H:'Marathi'};
+const MEDIUM_LABEL = {English:'English medium (A–D)', Marathi:'Marathi medium (E, G, H)'};
+const SUBJ  = ['Marathi','Hindi / Sanskrit','English','Maths','Science','Social Science'];
+const SHORT = ['Mar','Hin/San','Eng','Math','Sci','SS'];
+const PASS_MARK = 35;
+
+/* ---------- Prepare ---------- */
+const S = DATA.map((d,idx)=>{
+  const sum = d.m.reduce((a,x)=>a+(x||0),0);
+  const app = d.s==='OK' || d.s==='PARTIAL';
+  return {id:idx, div:d.d, sr:d.sr, name:d.n, roll:d.r, m:d.m, pT:d.t, pP:d.p, status:d.s, official:d.o,
+          sum, app, pct: app ? sum/6 : null, pass: d.o==='PASS', med: MEDIUM_OF[d.d]};
+});
+S.forEach(s=>{
+  s.fails = s.app ? s.m.map((x,i)=>(x==null||x<PASS_MARK)?i:-1).filter(i=>i>=0) : [];
+  s.under40 = s.app ? s.m.map((x,i)=>(x==null||x<40)?i:-1).filter(i=>i>=0) : [];
+  s.failed = s.app && !s.pass;
+  s.border = s.app && s.pass && s.under40.length>0;           // passed, but at least one subject below 40
+  s.comfy  = s.app && s.pass && s.under40.length===0;
+  s.grace  = s.app && s.pass && s.fails.length>0;              // official PASS although a subject is below 35
+});
+const state = {scope:'ALL', hide:ANON_BUILD, att:'ALL', sortKey:'pct', sortDir:-1, q:'', filt:'ALL', sel:null, subj:null, tab:'summary', plan:'rescue'};
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f1 = x => (x==null||isNaN(x))?'–':x.toFixed(1);
+const f0 = x => (x==null||isNaN(x))?'–':Math.round(x).toString();
+const pc = (a,b) => b? (100*a/b) : 0;
+const nm = s => state.hide ? `${s.div}-${String(s.sr).padStart(2,'0')}` : s.name;
+const sl = s => `<a href="#" class="sl" data-stu="${s.id}">${esc(nm(s))}</a>`;
+const scopeList = () => {
+  const sc = state.scope;
+  if(sc==='ALL') return S;
+  if(sc==='English'||sc==='Marathi') return S.filter(s=>s.med===sc);
+  return S.filter(s=>s.div===sc);
+};
+const scopeName = () => {
+  const sc = state.scope;
+  if(sc==='ALL') return 'Whole school (A–H)';
+  if(MEDIUM_LABEL[sc]) return MEDIUM_LABEL[sc];
+  return `Division ${sc} (${MEDIUM_OF[sc]} medium)`;
+};
+const heat = v => { const t=Math.max(0,Math.min(1,(v-40)/50)); return `background:hsla(${Math.round(t*130)},65%,45%,.2)`; };
+const lvl = x => (x==null||x<PASS_MARK)?'f':(x<40?'b':(x<50?'w':''));
+/* the (up to) two lowest subjects of a student = what is holding the total back */
+const weak2 = s => s.app ? s.m.map((x,i)=>({i,x:x==null?0:x,ab:x==null})).sort((a,b)=>a.x-b.x||a.i-b.i).slice(0,2) : [];
+const hbChip = (o,rank)=>`<span class="chip hb${rank}" title="${100-o.x} marks short of 100">${SHORT[o.i]} ${o.ab?'Ab':o.x} <small>−${100-o.x}</small></span>`;
+const hbCell = s => weak2(s).map((o,r)=>hbChip(o,r+1)).join('');
+const chip = (i,x)=>`<span class="chip ${lvl(x)}">${SHORT[i]} ${x==null?'Ab':x}</span>`;
+
+/* percentage bands */
+const BANDS = [
+  {k:'95%+',      lo:95, hi:1e9, c:'#0b5d44'},
+  {k:'90 – 94.99',lo:90, hi:95,  c:'#12795a'},
+  {k:'85 – 89.99',lo:85, hi:90,  c:'#2f9466'},
+  {k:'80 – 84.99',lo:80, hi:85,  c:'#63ab55'},
+  {k:'75 – 79.99',lo:75, hi:80,  c:'#9dbb3f'},
+  {k:'70 – 74.99',lo:70, hi:75,  c:'#cdb737'},
+  {k:'60 – 69.99',lo:60, hi:70,  c:'#e2a22f'},
+  {k:'50 – 59.99',lo:50, hi:60,  c:'#e08a2c'},
+  {k:'40 – 49.99',lo:40, hi:50,  c:'#d6652d'},
+  {k:'35 – 39.99',lo:35, hi:40,  c:'#c4402e'},
+  {k:'Below 35',  lo:-1, hi:35,  c:'#8c1d2b'},
+];
+/* subject-mark bands */
+const SB = [
+  {k:'90+',   lo:90, hi:101, c:'#0b5d44'},
+  {k:'80–89', lo:80, hi:90,  c:'#2f9466'},
+  {k:'70–79', lo:70, hi:80,  c:'#9dbb3f'},
+  {k:'60–69', lo:60, hi:70,  c:'#cdb737'},
+  {k:'50–59', lo:50, hi:60,  c:'#e2a22f'},
+  {k:'40–49', lo:40, hi:50,  c:'#d6652d'},
+  {k:'35–39', lo:35, hi:40,  c:'#c4402e'},
+  {k:'<35 / Ab', lo:-1, hi:35, c:'#8c1d2b'},
+];
+
+function subjStats(list,i){
+  const ap = list.filter(s=>s.app);
+  const vals = ap.filter(s=>s.m[i]!=null).map(s=>s.m[i]);
+  const abs = ap.length - vals.length;
+  const n = vals.length;
+  const avg = n? vals.reduce((a,b)=>a+b,0)/n : 0;
+  const cnt = SB.map(b=> vals.filter(x=>x>=b.lo && x<b.hi).length + (b.lo===-1? abs:0));
+  const fail = cnt[7], bord = cnt[6], weak = cnt[5];
+  const tot = n+abs;
+  return {n:tot, avg, cnt, fail, bord, weak, passPct: pc(tot-fail,tot), hi: n?Math.max(...vals):0, lo: n?Math.min(...vals):0, d90:cnt[0]};
+}
+function groupStats(list){
+  const ap = list.filter(s=>s.app);
+  const pass = ap.filter(s=>s.pass).length;
+  const avg = ap.length? ap.reduce((a,s)=>a+s.pct,0)/ap.length : 0;
+  return {enrolled:list.length, ap:ap.length, absent:list.length-ap.length, pass, fail:ap.length-pass,
+          border: ap.filter(s=>s.border).length, comfy: ap.filter(s=>s.comfy).length,
+          avg, p75: ap.filter(s=>s.pct>=75).length, p90: ap.filter(s=>s.pct>=90).length,
+          passPct: pc(pass,ap.length), subs: SUBJ.map((_,i)=>subjStats(list,i))};
+}
+function stackBar(cnt,total){
+  return `<div class="stack" role="img" aria-label="Distribution">${cnt.map((c,k)=>c? `<i title="${SB[k].k}: ${c}" style="width:${pc(c,total)}%;background:${SB[k].c}"></i>`:'').join('')}</div>`;
+}
+function legend(arr){ return `<div class="legend">${arr.map(b=>`<span style="--c:${b.c}">${b.k}</span>`).join('')}</div>`; }
+function failList(s){ return s.fails.map(i=>chip(i,s.m[i])).join(''); }
+
+/* ---------- Overview ---------- */
+function renderOverview(){
+  const L = scopeList(), g = groupStats(L);
+  const subs = g.subs;
+  const byAvg = [...subs.keys()].sort((a,b)=>subs[b].avg-subs[a].avg);
+  const best = byAvg[0], worst = byAvg[byAvg.length-1];
+  const mostFail = [...subs.keys()].sort((a,b)=>subs[b].fail-subs[a].fail)[0];
+  const ins = [];
+  ins.push(`<b>${g.passPct.toFixed(1)}%</b> of the ${g.ap} students who appeared have passed; <b>${g.fail}</b> failed and <b>${g.border}</b> passed only narrowly (at least one subject below 40).`);
+  ins.push(`Strongest subject: <b>${SUBJ[best]}</b> (average ${f1(subs[best].avg)}). Weakest subject: <b>${SUBJ[worst]}</b> (average ${f1(subs[worst].avg)}).`);
+  ins.push(`Most failures are in <b>${SUBJ[mostFail]}</b>: ${subs[mostFail].fail} students below 35 (${f1(100-subs[mostFail].passPct)}% of those who appeared).`);
+  if(state.scope==='ALL' || MEDIUM_LABEL[state.scope]){
+    const ds = DIVS.filter(d=>L.some(s=>s.div===d)).map(d=>({d, g:groupStats(S.filter(s=>s.div===d))}));
+    if(ds.length>1){
+      ds.sort((a,b)=>b.g.avg-a.g.avg);
+      const a=ds[0], z=ds[ds.length-1];
+      ins.push(`Highest division average: <b>${a.d}</b> (${f1(a.g.avg)}%). Lowest: <b>${z.d}</b> (${f1(z.g.avg)}%) — a gap of ${f1(a.g.avg-z.g.avg)} points.`);
+    }
+  }
+  const kp = (v,l,s,cls='')=>`<div class="card kpi"><div class="v ${cls}">${v}</div><div class="l">${l}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  $('overview').innerHTML = `
+    <h2>Overview — ${esc(scopeName())}</h2>
+    <p class="sub">Use the <b>View</b> buttons above to switch between the whole school, a medium or one division — every tab follows your choice (the division comparison tables always show all divisions).</p>
+    <div class="grid kpis">
+      ${kp(g.ap,'Appeared',`${g.enrolled} on the sheet · ${g.absent} absent / N.S.O.`)}
+      ${kp(g.passPct.toFixed(1)+'%','Pass percentage',`${g.pass} passed`, g.passPct>=90?'good':(g.passPct>=70?'mid':'bad'))}
+      ${kp(g.fail,'Failed',`${f1(pc(g.fail,g.ap))}% of appeared`, g.fail?'bad':'good')}
+      ${kp(g.border,'Barely passed',`passed, but a subject is under 40`, g.border?'warn':'')}
+      ${kp(f1(g.avg)+'%','Average percentage','of those who appeared')}
+      ${kp(g.p75,'75% and above',`${f1(pc(g.p75,g.ap))}% of appeared`,'good')}
+      ${kp(g.p90,'90% and above',`${f1(pc(g.p90,g.ap))}% of appeared`,'good')}
+    </div>
+    <ul class="insights">${ins.map(x=>`<li>${x}</li>`).join('')}</ul>
+    ${overviewCharts(L)}`;
+}
+
+/* ---------- Bands ---------- */
+const CUMS = [95,90,85,80,75,70,60,50];
+function selInfo(){
+  const k = state.sel; if(!k) return null;
+  const [t,a,b] = k.split(':');
+  if(t==='cum') return {k, label:`${a}% and above`, f:s=>s.pct>=+a};
+  if(t==='rng') return {k, label:`${BANDS.find(x=>x.lo===+a).k}`, f:s=>s.pct>=+a && s.pct<+b};
+  if(t==='border') return {k, label:'Barely passed (a subject at 35–39 or any paper under 40)', f:s=>s.border};
+  if(t==='fail') return {k, label:'Failed', f:s=>s.failed};
+  return null;
+}
+function renderBandPanel(L){
+  const si = selInfo();
+  if(!si) return `<div class="card note" id="bandPanel">Select a group above — for example <b>95% and above</b>, <b>90% and above</b>, <b>Barely passed</b> or <b>Failed</b> — to see its students and analysis.</div>`;
+  const G = L.filter(si.f).sort((a,b)=>b.pct-a.pct), N = L.length, n = G.length;
+  if(!n) return `<div class="card" id="bandPanel"><h3 style="font-size:1.05rem">${si.label}</h3><p class="note">No students in this group for the current scope.</p></div>`;
+  const avg = G.reduce((a,s)=>a+s.pct,0)/n;
+  // per-subject profile of the group
+  const prof = SUBJ.map((_,i)=>{
+    const v = G.map(s=>s.m[i]);
+    const a = v.reduce((x,y)=>x+(y||0),0)/n;
+    const wf = G.filter(s=>weak2(s)[0].i===i).length, w2 = G.filter(s=>weak2(s).some(o=>o.i===i)).length;
+    return {i, wf, w2, a, f:v.filter(x=>x==null||x<35).length, u40:v.filter(x=>x!=null&&x>=35&&x<40).length, w:v.filter(x=>x!=null&&x>=40&&x<50).length, hi:v.filter(x=>x!=null&&x>=90).length};
+  });
+  const pa = [...prof].sort((a,b)=>b.a-a.a);
+  const divsIn = DIVS.filter(d=>L.some(s=>s.div===d));
+  const dRows = divsIn.map(d=>{
+    const tot = L.filter(s=>s.div===d).length, c = G.filter(s=>s.div===d).length;
+    return `<tr><td><b>${d}</b> <span class="note">${MEDIUM_OF[d]}</span></td><td class="n">${tot}</td><td class="n"><b>${c}</b></td><td class="n">${f1(pc(c,tot))}%</td><td><div class="meter"><i style="width:${pc(c,tot)}%;background:var(--accent)"></i></div></td></tr>`;
+  }).join('');
+  const mE = G.filter(s=>s.med==='English').length, mM = G.filter(s=>s.med==='Marathi').length;
+  const ins = [];
+  ins.push(`<b>${n}</b> students (${f1(pc(n,N))}% of those who appeared in this view); group average <b>${f1(avg)}%</b>.`);
+  if(divsIn.length>1){
+    const top = divsIn.map(d=>({d,c:G.filter(s=>s.div===d).length,t:L.filter(s=>s.div===d).length})).sort((a,b)=>pc(b.c,b.t)-pc(a.c,a.t))[0];
+    ins.push(`Highest share from Division <b>${top.d}</b> (${top.c} of ${top.t}, ${f1(pc(top.c,top.t))}%). English medium: ${mE}, Marathi medium: ${mM}.`);
+  }
+  const hbTop = [...prof].sort((a,b)=>b.w2-a.w2||b.wf-a.wf)[0];
+  ins.unshift(`<b>What stops this group from reaching 100:</b> <b>${SUBJ[hbTop.i]}</b> is one of the two lowest subjects for ${hbTop.w2} of ${n} students (${f1(pc(hbTop.w2,n))}%). Each student's own holding-back subjects are highlighted in the list and in their profile.`);
+  ins.push(`Strongest subject of this group: <b>${SUBJ[pa[0].i]}</b> (avg ${f1(pa[0].a)}); weakest: <b>${SUBJ[pa[5].i]}</b> (avg ${f1(pa[5].a)}).`);
+  const weakSubs = prof.filter(p=>p.f+p.u40+p.w>0).sort((a,b)=>(b.f*3+b.u40*2+b.w)-(a.f*3+a.u40*2+a.w));
+  if(weakSubs.length) ins.push(`Even in this group, support is still needed in <b>${weakSubs.slice(0,3).map(p=>SUBJ[p.i]+' ('+(p.f+p.u40+p.w)+')').join(', ')}</b> — students below 50 in that subject.`);
+  else ins.push('No student of this group is below 50 in any subject.');
+  return `<div class="card" id="bandPanel">
+    <h3 style="font-size:1.1rem;margin-bottom:2px">${si.label} — ${esc(scopeName())}</h3>
+    <ul class="insights">${ins.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="grid two" style="margin-top:12px">
+      <div class="scroll"><h4 class="h4">Division-wise</h4><table><thead><tr><th>Division</th><th class="n">Appeared</th><th class="n">In group</th><th class="n">Share</th><th></th></tr></thead><tbody>${dRows}</tbody></table></div>
+      <div class="scroll"><h4 class="h4">Subject profile of this group</h4><table><thead><tr><th>Subject</th><th class="n">Avg</th><th class="n">&lt;35</th><th class="n">35–39</th><th class="n">40–49</th><th class="n">90+</th><th class="n" title="Students whose lowest subject this is">Lowest for</th></tr></thead><tbody>${prof.map(p=>`<tr><td>${SUBJ[p.i]}</td><td class="n" style="${heat(p.a)}"><b>${f1(p.a)}</b></td><td class="n ${p.f?'bad':'muted'}">${p.f}</td><td class="n ${p.u40?'warn':'muted'}">${p.u40}</td><td class="n ${p.w?'mid':'muted'}">${p.w}</td><td class="n ${p.hi?'good':'muted'}">${p.hi}</td><td class="n ${p.wf===Math.max(...prof.map(q=>q.wf))&&p.wf?'hbcell':''}"><b>${p.wf}</b></td></tr>`).join('')}</tbody></table></div>
+    </div>
+    <h4 class="h4" style="margin-top:14px">Student list (${n}) — click a name for the full profile</h4>
+    <div class="maxh scroll"><table><thead><tr><th>#</th><th>Student</th><th>Div</th><th>Roll</th><th class="n">Total</th><th class="n">%</th><th>Holding back (weakest subjects)</th><th>Below 50</th></tr></thead><tbody>${G.map((s,k)=>{
+      const best = s.m.reduce((b,x,i)=> (x!=null && (b<0 || x>s.m[b]))?i:b, -1);
+      return `<tr><td>${k+1}</td><td>${sl(s)}</td><td>${s.div}</td><td>${esc(s.roll)}</td><td class="n">${s.sum}</td><td class="n"><b>${f1(s.pct)}</b></td><td>${hbCell(s)}</td><td>${weakOf(s).map(o=>chip(o.i,o.x)).join('')||'<span class="muted">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>
+  </div>`;
+}
+function renderBands(){
+  const L = scopeList().filter(s=>s.app), N = L.length;
+  let cum = 0;
+  const rows = BANDS.map(b=>{
+    const m = L.filter(s=>s.pct>=b.lo && s.pct<b.hi);
+    cum += m.length;
+    return {b, n:m.length, cum, failed:m.filter(s=>s.failed).length};
+  });
+  const max = Math.max(1,...rows.map(r=>r.n));
+  const key = b=>`rng:${b.lo}:${b.hi}`;
+  const body = rows.map(r=>`<div class="brow" role="button" tabindex="0" data-sel="${key(r.b)}" aria-pressed="${state.sel===key(r.b)}">
+      <span class="head"><i class="sw" style="background:${r.b.c}"></i>${r.b.k}</span>
+      <span class="n"><b>${r.n}</b></span><span class="n">${f1(pc(r.n,N))}%</span>
+      <span class="n ${r.failed?'bad':'muted'}">${r.failed||'–'}</span>
+      <span class="n cum">${r.cum}</span>
+      <span class="meter"><i style="width:${pc(r.n,max)}%;background:${r.b.c}"></i></span></div>`).join('');
+  const cnt = f=>L.filter(f).length;
+  const chips = CUMS.map(t=>`<button class="pill big" data-sel="cum:${t}:0" aria-pressed="${state.sel==='cum:'+t+':0'}">${t}%+ <b>${cnt(s=>s.pct>=t)}</b></button>`).join('')
+    + `<span class="sep"></span><button class="pill big" data-sel="border:0:0" aria-pressed="${state.sel==='border:0:0'}">Barely passed <b>${cnt(s=>s.border)}</b></button>`
+    + `<button class="pill big" data-sel="fail:0:0" aria-pressed="${state.sel==='fail:0:0'}">Failed <b>${cnt(s=>s.failed)}</b></button>`;
+  const cats = [
+    ['Passed comfortably (all subjects 40+)', L.filter(s=>s.comfy).length, 'var(--good)'],
+    ['Barely passed (a subject at 35–39)', L.filter(s=>s.border && s.fails.length===0).length, 'var(--warn)'],
+    ['Passed with a subject below 35 (check marksheet)', L.filter(s=>s.grace).length, 'var(--mid)'],
+    ['Failed', L.filter(s=>s.failed).length, 'var(--bad)'],
+  ];
+  const absent = scopeList().filter(s=>!s.app);
+  $('bands').innerHTML = `
+    <h2>Result bands — ${esc(scopeName())}</h2>
+    <p class="sub">Click <b>95%+</b>, <b>90%+</b>, <b>85%+</b> … (all students at or above that percentage), <b>Barely passed</b> or <b>Failed</b> — the analysis and student list open right below. The table further down splits students into exclusive bands; click a row there for the same analysis.</p>
+    <div class="tabs">${chips}</div>
+    ${renderBandPanel(L)}
+    <div class="card" style="margin-top:12px">
+      <h3 style="font-size:1rem;margin-bottom:6px">Exclusive percentage bands</h3>
+      <div class="colhead"><span>Band</span><span class="n">Students</span><span class="n">% of appeared</span><span class="n">Of them failed</span><span class="n cum">This band &amp; above</span><span></span></div>
+      ${body}
+    </div>
+    <div class="grid two" style="margin-top:12px">
+      <div class="card"><h3 style="font-size:1rem;margin-bottom:8px">Pass quality</h3>
+        ${cats.map(c=>`<div style="display:grid;grid-template-columns:1fr 46px;gap:8px;margin:6px 0;align-items:center"><div><div style="font-size:.86rem">${c[0]}</div><div class="meter"><i style="width:${pc(c[1],N)}%;background:${c[2]}"></i></div></div><div class="n" style="text-align:right"><b>${c[1]}</b><div class="note">${f1(pc(c[1],N))}%</div></div></div>`).join('')}
+      </div>
+      <div class="card"><h3 style="font-size:1rem;margin-bottom:8px">Absent / no result (${absent.length})</h3>
+        ${absent.length? `<div class="note">${absent.map(s=>sl(s)+' ('+s.div+', '+(s.status==='NSO'?'N.S.O.':'absent')+')').join(' · ')}</div>` : '<div class="note">Nobody absent in this scope.</div>'}
+      </div>
+    </div>`;
+}
+
+function subjectPanel(L){
+  if(state.subj==null) return `<div class="card note" style="margin-top:12px">Click any subject row above to see its <b>weakest students</b> and its <b>best students</b>.</div>`;
+  const i = state.subj, A = L.filter(s=>s.app);
+  const weak = A.filter(s=>s.m[i]==null||s.m[i]<50).sort((a,b)=>(a.m[i]==null?-1:a.m[i])-(b.m[i]==null?-1:b.m[i]) || a.pct-b.pct);
+  const withM = A.filter(s=>s.m[i]!=null).sort((a,b)=>b.m[i]-a.m[i] || b.pct-a.pct);
+  let cut = withM.length>15 ? withM[14].m[i] : -1;
+  const best = withM.filter((s,k)=>k<15 || s.m[i]>=cut);
+  const nF = weak.filter(s=>s.m[i]==null||s.m[i]<35).length, nB = weak.filter(s=>s.m[i]!=null&&s.m[i]>=35&&s.m[i]<40).length, nW = weak.length-nF-nB;
+  const mk = (x)=>x==null?'Ab':x;
+  return `<div id="subjPanel" class="grid two" style="margin-top:12px">
+    <div class="card"><h3 style="font-size:1.02rem;margin-bottom:2px"><span class="bad">Weakest</span> in ${SUBJ[i]} — ${weak.length} students below 50</h3>
+      <p class="note" style="margin:0 0 8px"><b class="bad">${nF}</b> below 35 · <b class="warn">${nB}</b> at 35–39 · <b class="mid">${nW}</b> at 40–49. Lowest marks first.</p>
+      <div class="maxh scroll" style="max-height:60vh"><table><thead><tr><th>#</th><th>Student</th><th>Div</th><th class="n">${SHORT[i]}</th><th class="n">Overall %</th><th>Also weak in</th></tr></thead><tbody>${weak.map((s,k)=>`<tr><td>${k+1}</td><td>${sl(s)}</td><td>${s.div}</td><td class="n"><b class="${s.m[i]==null||s.m[i]<35?'bad':(s.m[i]<40?'warn':'mid')}">${mk(s.m[i])}</b></td><td class="n">${f1(s.pct)}</td><td>${weakOf(s).filter(o=>o.i!==i).map(o=>chip(o.i,o.x)).join('')}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Nobody below 50 in this subject.</td></tr>'}</tbody></table></div></div>
+    <div class="card"><h3 style="font-size:1.02rem;margin-bottom:2px"><span class="good">Best</span> in ${SUBJ[i]} — top ${best.length}</h3>
+      <p class="note" style="margin:0 0 8px">Highest marks first (ties included). These students can lead peer-teaching groups.</p>
+      <div class="maxh scroll" style="max-height:60vh"><table><thead><tr><th>#</th><th>Student</th><th>Div</th><th class="n">${SHORT[i]}</th><th class="n">Overall %</th></tr></thead><tbody>${best.map((s,k)=>`<tr><td>${k+1}</td><td>${sl(s)}</td><td>${s.div}</td><td class="n"><b class="good">${s.m[i]}</b></td><td class="n">${f1(s.pct)}</td></tr>`).join('')}</tbody></table></div></div>
+  </div>`;
+}
+
+/* ---------- Student profile ---------- */
+function supportInfo(x){
+  if(x==null||x<35) return {c:'f', t:'Critical', d:'Failing — needs a daily rescue batch', goal:40};
+  if(x<40) return {c:'b', t:'Urgent', d:'One weak paper away from failing', goal:45};
+  if(x<50) return {c:'w', t:'Needs support', d:'Practice to secure the pass', goal:55};
+  if(x<60) return {c:'n', t:'Watch', d:'Push towards 60+', goal:65};
+  return null;
+}
+function openStudent(id){
+  const s = S[id]; if(!s) return;
+  const sameDiv = S.filter(t=>t.div===s.div && t.app), all = S.filter(t=>t.app);
+  const davg = SUBJ.map((_,i)=>{ const v=sameDiv.map(t=>t.m[i]||0); return v.reduce((a,b)=>a+b,0)/v.length; });
+  let head = `<div class="mh"><div><h3 id="mtitle">${esc(nm(s))}</h3><div class="note">Division ${s.div} · ${MEDIUM_OF[s.div]} medium · Roll ${esc(s.roll)}</div></div><button class="btn" id="mclose" aria-label="Close">✕</button></div>`;
+  if(!s.app){
+    $('modalBody').innerHTML = head + `<p>No marks on the sheet — ${s.status==='NSO'?'marked N.S.O.':'absent in the first term examination'}.</p>`;
+  } else {
+    const rkD = sameDiv.filter(t=>t.sum>s.sum).length+1, rkS = all.filter(t=>t.sum>s.sum).length+1;
+    const sup = s.m.map((x,i)=>({i,x,si:supportInfo(x)})).filter(o=>o.si).sort((a,b)=>(a.x==null?-1:a.x)-(b.x==null?-1:b.x));
+    const strong = s.m.map((x,i)=>({i,x})).filter(o=>o.x!=null&&o.x>=80).sort((a,b)=>b.x-a.x);
+    const crit = sup.filter(o=>o.si.c==='f'||o.si.c==='b'||o.si.c==='w');
+    let summary;
+    if(s.failed) summary = `<div class="callout bad"><b>Result: Fail.</b> ${s.fails.length? 'Below 35 in '+s.fails.map(i=>SUBJ[i]).join(', ')+'.' : ''} Priority student for the next 60 days.</div>`;
+    else if(crit.length) summary = `<div class="callout warn"><b>Passed, but support needed</b> in ${crit.map(o=>SUBJ[o.i]+' ('+(o.x==null?'Ab':o.x)+')').join(', ')}.</div>`;
+    else if(sup.length) summary = `<div class="callout mid"><b>Safe pass.</b> Can still improve in ${sup.map(o=>SUBJ[o.i]+' ('+o.x+')').join(', ')}.</div>`;
+    else summary = `<div class="callout good"><b>Strong all-round result.</b> No subject below 60.</div>`;
+    const w2 = weak2(s), hbIdx = w2.map(o=>o.i);
+    const others = s.m.map((x,i)=>({i,x:x||0})).filter(o=>!hbIdx.includes(o.i));
+    const oAvg = others.reduce((a,o)=>a+o.x,0)/others.length;
+    const lift = w2.reduce((a,o)=>a+Math.max(0,Math.round(oAvg)-o.x),0);
+    const hbBox = `<div class="callout hbbox"><b>What is holding ${s.pct>=75?'the total back from 100':'the result back'}:</b>
+      <div style="margin:6px 0">${w2.map((o,r)=>`<span class="hbbig hb${r+1}">${SUBJ[o.i]} <b>${o.ab?'Ab':o.x}</b> <small>${100-o.x} marks short of 100</small></span>`).join('')}</div>
+      <div class="note" style="color:inherit;opacity:.9">Marks lost in these two: ${w2.reduce((a,o)=>a+(100-o.x),0)} of the ${600-s.sum} lost in total. If they reached the student's own average of the other four subjects (${f1(oAvg)}), the total would rise by about <b>${lift}</b> marks, from ${f1(s.pct)}% to <b>${f1((s.sum+lift)/6)}%</b>.</div></div>`;
+    const rows = s.m.map((x,i)=>{
+      const si = supportInfo(x), d = (x||0)-davg[i], hr = hbIdx.indexOf(i)+1;
+      return `<tr class="${hr?'hbrow'+hr:''}"><td><b>${SUBJ[i]}</b>${hr?` <span class="hbtag hb${hr}">${hr===1?'Weakest':'2nd weakest'}</span>`:''}</td>
+        <td class="n"><b class="${si&&si.c!=='n'?({f:'bad',b:'warn',w:'mid'})[si.c]:''}">${x==null?'Ab':x}</b></td>
+        <td style="min-width:110px"><div class="meter"><i style="width:${x||0}%;background:${!si?'var(--good)':({f:'var(--bad)',b:'var(--warn)',w:'var(--mid)',n:'#9dbb3f'})[si.c]}"></i></div></td>
+        <td class="n muted">${f1(davg[i])}</td><td class="n ${d<0?'bad':'good'}">${d>0?'+':''}${f1(d)}</td>
+        <td>${si?`<span class="chip ${si.c==='n'?'':si.c}">${si.t}</span> <span class="note">${si.d}${si.goal?` · aim for ${si.goal}+`+(x==null?'':` (+${Math.max(0,si.goal-x)})`):''}</span>`:(hr?`<span class="note">Best chance to gain marks · ${100-(x||0)} short of 100</span>`:'<span class="good">Good</span>')}</td></tr>`;
+    }).join('');
+    $('modalBody').innerHTML = head + `
+      <div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin:10px 0">
+        <div class="kpi"><div class="v" style="font-size:1.3rem">${s.sum}<span class="muted" style="font-size:.8rem">/600</span></div><div class="l">Total</div></div>
+        <div class="kpi"><div class="v" style="font-size:1.3rem">${f1(s.pct)}%</div><div class="l">Percentage</div></div>
+        <div class="kpi"><div class="v" style="font-size:1.3rem">${rkD}<span class="muted" style="font-size:.8rem">/${sameDiv.length}</span></div><div class="l">Rank in Div ${s.div}</div></div>
+        <div class="kpi"><div class="v" style="font-size:1.3rem">${rkS}<span class="muted" style="font-size:.8rem">/${all.length}</span></div><div class="l">Rank in school</div></div>
+      </div>
+      ${summary}
+      ${hbBox}
+      <div class="scroll"><table><thead><tr><th>Subject</th><th class="n">Marks</th><th></th><th class="n">Div avg</th><th class="n">vs avg</th><th>Support needed</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${strong.filter(o=>!hbIdx.includes(o.i)).length?`<p class="note" style="margin:10px 0 0"><b>Strengths:</b> ${strong.filter(o=>!hbIdx.includes(o.i)).map(o=>SUBJ[o.i]+' ('+o.x+')').join(', ')} — can help classmates in these subjects.</p>`:''}`;
+  }
+  $('modal').hidden = false; document.body.style.overflow='hidden';
+  $('modalBody').scrollTop = 0; const c=$('mclose'); if(c) c.focus();
+}
+function closeModal(){ $('modal').hidden = true; document.body.style.overflow=''; }
+
+/* ---------- Tabs ---------- */
+const TABS = [['summary','Summary'],['bands','Result bands'],['subjects','Subjects'],['action','Action plan'],['students','Students'],['notes','Data notes']];
+function setTab(t, scroll){
+  if(!TABS.some(x=>x[0]===t)) t='summary';
+  state.tab = t;
+  document.querySelectorAll('main section').forEach(s=>{ s.hidden = s.dataset.tab!==t; });
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===t)));
+  try{ history.replaceState(null,'','#'+t); }catch(e){}
+  if(scroll!==false) window.scrollTo({top:0});
+}
+function renderTabs(){
+  $('tabs').innerHTML = TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${state.tab===k}">${l}</button>`).join('');
+}
+
+/* ---------- Helpers for plans ---------- */
+const NEXT = [50,60,75,85,90,95];
+const needTo = (s,T)=>Math.max(0, Math.ceil(T*6-1e-9)-s.sum);
+function liftOf(s){            // marks gained if the two weakest reach the student's average of the other four
+  const w = weak2(s), idx = w.map(o=>o.i);
+  const oth = s.m.map((x,i)=>({i,x:x||0})).filter(o=>!idx.includes(o.i));
+  const oAvg = Math.round(oth.reduce((a,o)=>a+o.x,0)/oth.length);
+  return w.map(o=>({i:o.i, from:o.x, gain:Math.max(0,oAvg-o.x)}));
+}
+function downloadRows(name, head, rows){
+  const q = v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
+  const csv = [head,...rows].map(r=>r.map(q).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Overview charts ---------- */
+function overviewCharts(L){
+  const ap = L.filter(s=>s.app);
+  const bands = [...BANDS].reverse();
+  const cnts = bands.map(b=>ap.filter(s=>s.pct>=b.lo&&s.pct<b.hi).length), mx = Math.max(1,...cnts);
+  const lab = b=> b.lo<0?'<35':(b.hi>1000?b.lo+'+':String(b.lo));
+  const hist = `<div class="hist">${bands.map((b,k)=>`<button class="hcol" data-sel="rng:${b.lo}:${b.hi}" title="${b.k}: ${cnts[k]} students — click for the list"><span class="hv">${cnts[k]}</span><i style="height:${Math.max(2,100*cnts[k]/mx)}%;background:${b.c}"></i><span class="hl">${lab(b)}</span></button>`).join('')}</div>
+    <p class="note" style="margin:6px 0 0">Each bar is a percentage band starting at the number shown (e.g. 90 = 90–94.99). Click a bar to see its students.</p>`;
+  // division outcome bars
+  const groups = [...DIVS.filter(d=>L.some(s=>s.div===d)).map(d=>[ 'Div '+d, L.filter(s=>s.div===d)]), ...(state.scope==='ALL'?[['English medium',L.filter(s=>s.med==='English')],['Marathi medium',L.filter(s=>s.med==='Marathi')]]:[])];
+  const SEG = [['75%+ (passed)','#12795a',s=>s.pass&&s.pct>=75],['60–74.99 (passed)','#9dbb3f',s=>s.pass&&s.pct>=60&&s.pct<75],['Below 60 (passed)','#e2a22f',s=>s.pass&&s.pct<60],['Failed','#b42318',s=>s.failed]];
+  const rows = groups.map(([n,G])=>{
+    const A = G.filter(s=>s.app), c = SEG.map(sg=>A.filter(sg[2]).length);
+    return `<div class="orow"><span class="on">${n}</span><div class="stack tall">${c.map((v,k)=>v?`<i title="${SEG[k][0]}: ${v}" style="width:${pc(v,A.length)}%;background:${SEG[k][1]}"><b>${pc(v,A.length)>=9?v:''}</b></i>`:'').join('')}</div><span class="ov">${f1(pc(A.filter(s=>s.pass).length,A.length))}%</span></div>`;
+  }).join('');
+  const divChart = `<div class="orow ohead"><span></span><span class="note">Share of students who appeared</span><span class="ov note">Pass</span></div>${rows}<div class="legend">${SEG.map(sg=>`<span style="--c:${sg[1]}">${sg[0]}</span>`).join('')}</div>`;
+  // potential gain
+  let tot=0, cross=0; const bySub = SUBJ.map(()=>0);
+  ap.forEach(s=>{ const lf = liftOf(s); const g = lf.reduce((a,o)=>a+o.gain,0); tot+=g; lf.forEach(o=>bySub[o.i]+=o.gain);
+    const p1=s.pct, p2=(s.sum+g)/6; if(CUMS.concat([35]).some(t=>p1<t&&p2>=t)) cross++; });
+  const avg1 = ap.reduce((a,s)=>a+s.pct,0)/Math.max(1,ap.length), avg2 = avg1 + tot/6/Math.max(1,ap.length);
+  const order = bySub.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,3);
+  const gain = `<div class="gain"><div class="big">${f1(avg1)}% → <b>${f1(avg2)}%</b></div>
+    <p class="note" style="margin:2px 0 8px">Illustrative: if every student lifts their two weakest subjects to their own average of the other four, the average rises by ${f1(avg2-avg1)} points and about <b>${cross}</b> students move up a percentage band.</p>
+    <div class="note" style="margin-bottom:4px"><b>Where most marks are available:</b></div>
+    ${order.map(o=>`<div class="gl"><span>${SUBJ[o.i]}</span><div class="meter"><i style="width:${pc(o.v,order[0].v)}%;background:var(--accent)"></i></div><b>+${o.v}</b></div>`).join('')}</div>`;
+  return `<div class="grid two" style="margin-top:14px">
+    <div class="card"><h3 class="h3">Result distribution</h3>${hist}</div>
+    <div class="card"><h3 class="h3">Outcome by division</h3>${divChart}</div>
+    <div class="card"><h3 class="h3">Marks still on the table</h3>${gain}</div>
+    <div class="card"><h3 class="h3">Quick guide</h3><ul class="guide">
+      <li><b>Summary</b> – results at a glance and comparison of divisions and mediums.</li>
+      <li><b>Result bands</b> – click 95%+, 90%+ … to see who is in each band and what holds them back.</li>
+      <li><b>Subjects</b> – click a subject to see its weakest and best students.</li>
+      <li><b>Action plan</b> – ready lists for the last 60 days: who to rescue, secure and push higher.</li>
+      <li><b>Any student name</b> – opens the profile with weak subjects and marks to gain.</li></ul></div>
+  </div>`;
+}
+
+/* ---------- Action plan ---------- */
+function renderPush(){
+  const L = scopeList().filter(s=>s.app);
+  const lists = {
+    rescue:{ title:'Rescue — failed students', color:'bad',
+      blurb:'These students failed. Each needs the listed marks in every failing subject to reach the pass mark of 35. Start daily remedial classes now; most pass-mark gains are small.',
+      rows: L.filter(s=>s.failed).sort((a,b)=>b.fails.length-a.fails.length||a.pct-b.pct) },
+    secure:{ title:'Secure the pass — barely passed', color:'warn',
+      blurb:'Passed, but at least one subject is below 40. One bad paper in the board exam could fail them. Target: 45+ in every subject.',
+      rows: L.filter(s=>s.border).sort((a,b)=>b.under40.length-a.under40.length||a.pct-b.pct) },
+    near:{ title:'Within reach of the next band', color:'mid',
+      blurb:'Students who are within 18 marks (3 percentage points) of the next band — 50, 60, 75, 85, 90 or 95%. The cheapest marks to win; the table shows exactly how many are needed and where to find them.',
+      rows: L.filter(s=>!s.failed).map(s=>({s,T:NEXT.find(t=>t>s.pct)})).filter(o=>o.T && o.T-o.s.pct<=3).sort((a,b)=>needTo(a.s,a.T)-needTo(b.s,b.T)).map(o=>Object.assign(o.s,{_T:o.T})) },
+    top:{ title:'Distinction push — 75% to 89.99%', color:'good',
+      blurb:'Good students who can move to 85–90%+. Their two weakest subjects (highlighted) are where the marks are; the last column shows the result if those two reach their own average.',
+      rows: L.filter(s=>s.pass&&s.pct>=75&&s.pct<90).sort((a,b)=>b.pct-a.pct) },
+  };
+  const keys = ['rescue','secure','near','top'];
+  if(!lists[state.plan]) state.plan='rescue';
+  const cur = lists[state.plan], R = cur.rows;
+  const btn = k=>`<button class="seg ${k===state.plan?'on':''}" data-plan="${k}"><b>${lists[k].rows.length}</b><span>${lists[k].title.split(' — ')[0]}</span></button>`;
+  let head, body, csvHead, csvRow;
+  const needChips = s=>s.fails.map(i=>`<span class="chip f">${SHORT[i]} ${s.m[i]==null?'Ab':s.m[i]} <small>+${35-(s.m[i]||0)}</small></span>`).join('');
+  if(state.plan==='rescue'){
+    head = '<th>Failing subjects (marks → need to reach 35)</th><th class="n">Total marks to pass</th><th>Other weak</th>';
+    body = s=>`<td>${needChips(s)}</td><td class="n"><b>${s.fails.reduce((a,i)=>a+35-(s.m[i]||0),0)}</b></td><td>${s.m.map((x,i)=>({i,x})).filter(o=>o.x!=null&&o.x>=35&&o.x<50).map(o=>chip(o.i,o.x)).join('')}</td>`;
+    csvHead=['Division','Roll','Name','Percent','Failing subjects (marks, +needed)','Total marks needed to pass'];
+    csvRow=s=>[s.div,s.roll,state.hide?nm(s):s.name,s.pct.toFixed(2),s.fails.map(i=>SUBJ[i]+' '+(s.m[i]==null?'Ab':s.m[i])+' (+'+(35-(s.m[i]||0))+')').join('; '),s.fails.reduce((a,i)=>a+35-(s.m[i]||0),0)];
+  } else if(state.plan==='secure'){
+    const sub = s=>s.under40.filter(i=>s.m[i]!=null&&s.m[i]>=35);
+    head = '<th>Subjects below 40 (marks → aim 45)</th><th class="n">Marks to reach 45</th><th>Also 40–49</th>';
+    body = s=>`<td>${sub(s).map(i=>`<span class="chip b">${SHORT[i]} ${s.m[i]} <small>+${45-s.m[i]}</small></span>`).join('')||'<span class="muted">(a paper below 35 — see Rescue)</span>'}</td><td class="n"><b>${sub(s).reduce((a,i)=>a+45-s.m[i],0)}</b></td><td>${s.m.map((x,i)=>({i,x})).filter(o=>o.x!=null&&o.x>=40&&o.x<50).map(o=>chip(o.i,o.x)).join('')}</td>`;
+    csvHead=['Division','Roll','Name','Percent','Subjects below 40 (marks, +to 45)'];
+    csvRow=s=>[s.div,s.roll,state.hide?nm(s):s.name,s.pct.toFixed(2),sub(s).map(i=>SUBJ[i]+' '+s.m[i]+' (+'+(45-s.m[i])+')').join('; ')];
+  } else if(state.plan==='near'){
+    head = '<th class="n">Next band</th><th class="n">Marks needed</th><th>Where to find them (two weakest)</th>';
+    body = s=>`<td class="n"><b>${s._T}%</b></td><td class="n"><b>${needTo(s,s._T)}</b></td><td>${hbCell(s)}</td>`;
+    csvHead=['Division','Roll','Name','Percent','Next band','Marks needed','Weakest subjects'];
+    csvRow=s=>[s.div,s.roll,state.hide?nm(s):s.name,s.pct.toFixed(2),s._T+'%',needTo(s,s._T),weak2(s).map(o=>SUBJ[o.i]+' '+o.x).join('; ')];
+  } else {
+    head = '<th>Holding back (two weakest)</th><th class="n">Marks short of 100</th><th class="n">% if both lifted</th>';
+    body = s=>{ const lf=liftOf(s), g=lf.reduce((a,o)=>a+o.gain,0); return `<td>${hbCell(s)}</td><td class="n">${weak2(s).reduce((a,o)=>a+100-o.x,0)}</td><td class="n"><b class="good">${f1((s.sum+g)/6)}</b> <span class="note">(+${g})</span></td>`; };
+    csvHead=['Division','Roll','Name','Percent','Weakest subjects','Projected percent'];
+    csvRow=s=>{ const g=liftOf(s).reduce((a,o)=>a+o.gain,0); return [s.div,s.roll,state.hide?nm(s):s.name,s.pct.toFixed(2),weak2(s).map(o=>SUBJ[o.i]+' '+o.x).join('; '),((s.sum+g)/6).toFixed(1)]; };
+  }
+  $('push').innerHTML = `<h2>60-day action plan — ${esc(scopeName())}</h2>
+    <p class="sub">Pick a group. Every list is sorted so that the students closest to a result change come first. Click a name for the full profile.</p>
+    <div class="segs">${keys.map(btn).join('')}</div>
+    <div class="card"><div class="tools"><h3 class="h3 ${cur.color}" style="margin:0">${cur.title} · ${R.length}</h3><span style="flex:1"></span>
+      <button class="btn primary" id="planCsv">Download list (CSV)</button><button class="btn" onclick="window.print()">Print</button></div>
+      <p class="note" style="margin:0 0 10px">${cur.blurb}</p>
+      ${R.length? `<div class="maxh scroll"><table><thead><tr><th>#</th><th>Student</th><th>Div</th><th class="n">%</th>${head}</tr></thead><tbody>${R.map((s,k)=>`<tr><td>${k+1}</td><td>${sl(s)}</td><td>${s.div}</td><td class="n">${f1(s.pct)}</td>${body(s)}</tr>`).join('')}</tbody></table></div>` : '<p class="muted">No students in this group for the current view.</p>'}
+    </div>`;
+  const b = $('planCsv'); if(b) b.onclick = ()=>downloadRows(`plan_${state.plan}_${state.scope}.csv`, csvHead, R.map(csvRow));
+}
+
+/* ---------- Failure matrix (division x subject) ---------- */
+function failMatrix(){
+  const shade = v=>`background:color-mix(in srgb,var(--bad) ${Math.round(Math.min(45,v*140))}%,transparent)`;
+  return `<div class="card scroll" style="margin-top:12px"><h3 class="h3">Where the failures are — division × subject</h3>
+    <p class="note" style="margin:0 0 8px">Big number = students below 35 (or absent in that paper); small = students at 35–39. Darker cells need the first remedial batches. Always shows all divisions.</p>
+    <table><thead><tr><th>Division</th><th class="n">Appeared</th>${SHORT.map(x=>`<th class="m">${x}</th>`).join('')}<th class="n">Failed overall</th></tr></thead><tbody>${DIVS.map(d=>{
+      const A = S.filter(s=>s.div===d&&s.app);
+      return `<tr><td><b>${d}</b> <span class="note">${MEDIUM_OF[d]}</span></td><td class="n">${A.length}</td>${SUBJ.map((_,i)=>{
+        const f=A.filter(s=>s.m[i]==null||s.m[i]<35).length, u=A.filter(s=>s.m[i]!=null&&s.m[i]>=35&&s.m[i]<40).length;
+        return `<td class="m" style="${f?shade(f/A.length):''}"><b class="${f?'bad':'muted'}">${f}</b> <span class="note">/ ${u}</span></td>`;}).join('')}<td class="n"><b class="${A.some(s=>s.failed)?'bad':'good'}">${A.filter(s=>s.failed).length}</b></td></tr>`;}).join('')}</tbody></table></div>`;
+}
+
+/* ---------- Subjects ---------- */
+function renderSubjects(){
+  const L = scopeList(), g = groupStats(L), subs = g.subs;
+  const rankA = [...subs.keys()].sort((a,b)=>subs[b].avg-subs[a].avg);
+  const best = rankA[0], worst = rankA[rankA.length-1];
+  const rows = subs.map((x,i)=>`<tr class="clk ${state.subj===i?'hl':''}" data-subj="${i}" tabindex="0" title="Click for weakest and best students">
+      <td><b>${SUBJ[i]}</b> ${i===best?'<span class="tag good">Best</span>':''}${i===worst?'<span class="tag bad">Weakest</span>':''}</td>
+      <td class="n" style="${heat(x.avg)}"><b>${f1(x.avg)}</b></td>
+      <td class="n">${f1(x.passPct)}%</td>
+      <td class="n ${x.fail?'bad':''}">${x.fail}</td>
+      <td class="n ${x.bord?'warn':''}">${x.bord}</td>
+      <td class="n ${x.weak?'mid':''}">${x.weak}</td>
+      <td class="n">${x.d90}</td>
+      <td class="n">${x.hi}</td>
+      <td>${stackBar(x.cnt,x.n)}</td></tr>`).join('');
+  $('subjects').innerHTML = `
+    <h2>Subject-wise performance — ${esc(scopeName())}</h2>
+    <p class="sub"><b>Click a subject row</b> to see its weakest and best students. Each subject is out of 100. “Fail” means below 35 or absent in that paper. The coloured strip shows how students are spread across mark ranges.</p>
+    <div class="card scroll"><table>
+      <thead><tr><th>Subject</th><th class="n">Average</th><th class="n">Pass %</th><th class="n">Fail (&lt;35)</th><th class="n">35–39</th><th class="n">40–49</th><th class="n">90+</th><th class="n">Highest</th><th>Mark distribution</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      ${legend(SB)}
+    </div>
+    ${subjectPanel(L)}
+    ${failMatrix()}`;
+}
+
+/* ---------- Medium & divisions ---------- */
+function renderCompare(){
+  const mG = {English:groupStats(S.filter(s=>s.med==='English')), Marathi:groupStats(S.filter(s=>s.med==='Marathi'))};
+  const E=mG.English, M=mG.Marathi;
+  const mk = (k,x,c)=>`<div class="card"><h3 style="font-size:1rem;margin-bottom:8px">${MEDIUM_LABEL[k]}</h3>
+     <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
+       <div><div class="kpi"><div class="v" style="font-size:1.35rem">${x.ap}</div><div class="l">Appeared</div></div></div>
+       <div><div class="kpi"><div class="v ${x.passPct>=90?'good':(x.passPct>=70?'mid':'bad')}" style="font-size:1.35rem">${x.passPct.toFixed(1)}%</div><div class="l">Pass</div></div></div>
+       <div><div class="kpi"><div class="v" style="font-size:1.35rem">${f1(x.avg)}%</div><div class="l">Average</div></div></div>
+       <div><div class="kpi"><div class="v bad" style="font-size:1.35rem">${x.fail}</div><div class="l">Failed</div></div></div>
+       <div><div class="kpi"><div class="v warn" style="font-size:1.35rem">${x.border}</div><div class="l">Barely passed</div></div></div>
+       <div><div class="kpi"><div class="v good" style="font-size:1.35rem">${x.p75}</div><div class="l">75%+</div></div></div>
+     </div></div>`;
+  const mrows = SUBJ.map((s,i)=>{
+    const a=E.subs[i], b=M.subs[i], gap=a.avg-b.avg;
+    return `<tr><td><b>${s}</b></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="meter" style="flex:1"><i style="width:${a.avg}%;background:var(--accent)"></i></div><b class="n">${f1(a.avg)}</b></div></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="meter" style="flex:1"><i style="width:${b.avg}%;background:#c0782f"></i></div><b class="n">${f1(b.avg)}</b></div></td>
+      <td class="n ${gap>0?'':'bad'}">${gap>0?'+':''}${f1(gap)}</td>
+      <td class="n">${f1(a.passPct)}% / ${f1(b.passPct)}%</td></tr>`;}).join('');
+  const bestE=[...E.subs.keys()].sort((x,y)=>E.subs[y].avg-E.subs[x].avg), bestM=[...M.subs.keys()].sort((x,y)=>M.subs[y].avg-M.subs[x].avg);
+  const medNote = `English medium: best <b>${SUBJ[bestE[0]]}</b>, weakest <b>${SUBJ[bestE[5]]}</b>. Marathi medium: best <b>${SUBJ[bestM[0]]}</b>, weakest <b>${SUBJ[bestM[5]]}</b>.`;
+
+  const rowsD = [];
+  const add = (label,tag,list,hlKey)=>{ const g=groupStats(list); rowsD.push({label,tag,g,hl:state.scope===hlKey}); };
+  DIVS.forEach(d=>add(d,MEDIUM_OF[d],S.filter(s=>s.div===d),d));
+  const divRows = rowsD.slice();
+  add('English medium','A–D',S.filter(s=>s.med==='English'),'English');
+  add('Marathi medium','E, G, H',S.filter(s=>s.med==='Marathi'),'Marathi');
+  add('Whole school','A–H',S,'ALL');
+  const colBest = SUBJ.map((_,i)=>Math.max(...divRows.map(r=>r.g.subs[i].avg)));
+  const colWorst = SUBJ.map((_,i)=>Math.min(...divRows.map(r=>r.g.subs[i].avg)));
+  const rank = [...divRows].sort((a,b)=>b.g.avg-a.g.avg).map(r=>r.label);
+  const tr = r=>`<tr class="${r.hl?'hl':''}"><td><b>${r.label}</b>${DIVS.includes(r.label)?`<div class="note">${r.tag}</div>`:`<div class="note">${r.tag}</div>`}</td>
+     <td class="n">${r.g.ap}</td><td class="n">${r.g.passPct.toFixed(1)}%</td><td class="n">${f1(r.g.avg)}</td>
+     <td class="n bad">${r.g.fail}</td><td class="n warn">${r.g.border}</td><td class="n good">${r.g.p75}</td>
+     ${r.g.subs.map((x,i)=>{
+        const isD = DIVS.includes(r.label);
+        const mark = isD ? (x.avg===colBest[i]?' ▲':(x.avg===colWorst[i]?' ▼':'')) : '';
+        return `<td class="n" style="${heat(x.avg)}">${f1(x.avg)}${mark}</td>`;}).join('')}
+     <td class="n">${DIVS.includes(r.label)? (rank.indexOf(r.label)+1) : ''}</td></tr>`;
+  $('compare').innerHTML = `
+    <h2>Medium-wise and division-wise comparison</h2>
+    <p class="sub">Always shows every division, independent of the scope selected. ▲ best and ▼ worst division average in that subject.</p>
+    <div class="grid two">${mk('English',E)}${mk('Marathi',M)}</div>
+    <div class="card scroll" style="margin-top:12px">
+      <h3 style="font-size:1rem;margin-bottom:6px">Subject averages by medium</h3>
+      <table><thead><tr><th>Subject</th><th>English medium</th><th>Marathi medium</th><th class="n">Gap (Eng − Mar)</th><th class="n">Pass % (Eng / Mar)</th></tr></thead><tbody>${mrows}</tbody></table>
+      <p class="note" style="margin:8px 0 0">${medNote}</p>
+    </div>
+    <div class="card scroll" style="margin-top:12px">
+      <h3 style="font-size:1rem;margin-bottom:6px">Division scorecard (subject columns show average marks out of 100)</h3>
+      <table><thead><tr><th>Division</th><th class="n">Appeared</th><th class="n">Pass %</th><th class="n">Avg %</th><th class="n">Failed</th><th class="n">Barely passed</th><th class="n">75%+</th>${SHORT.map(x=>`<th class="n">${x}</th>`).join('')}<th class="n">Rank</th></tr></thead>
+      <tbody>${rowsD.map(tr).join('')}</tbody></table>
+    </div>`;
+}
+
+/* ---------- Needs attention ---------- */
+function weakOf(s){ return s.m.map((x,i)=>({i,x})).filter(o=>o.x==null||o.x<50); }
+function renderAttention(){
+  const L = scopeList().filter(s=>s.app);
+  const g = groupStats(scopeList());
+  const tabs = `<div class="tabs"><button class="pill" data-att="ALL" aria-pressed="${state.att==='ALL'}">Priority students</button>${SUBJ.map((s,i)=>`<button class="pill" data-att="${i}" aria-pressed="${state.att===String(i)}">${s}</button>`).join('')}</div>`;
+  // focus ranking
+  const rank = g.subs.map((x,i)=>({i,x})).sort((a,b)=>(b.x.fail*3+b.x.bord*2+b.x.weak)-(a.x.fail*3+a.x.bord*2+a.x.weak));
+  const matrix = `<div class="card scroll" style="margin-bottom:12px"><h3 style="font-size:1rem;margin-bottom:6px">Where to focus first — ${esc(scopeName())}</h3>
+    <table><thead><tr><th>Subject (most urgent first)</th><th class="n">Fail (&lt;35 / Ab)</th><th class="n">Borderline 35–39</th><th class="n">Weak 40–49</th><th class="n">Students needing help</th></tr></thead>
+    <tbody>${rank.map(r=>`<tr><td><b>${SUBJ[r.i]}</b></td><td class="n bad"><b>${r.x.fail}</b></td><td class="n warn"><b>${r.x.bord}</b></td><td class="n mid"><b>${r.x.weak}</b></td><td class="n"><b>${r.x.fail+r.x.bord+r.x.weak}</b></td></tr>`).join('')}</tbody></table>
+    <p class="note" style="margin:8px 0 0">Urgency score = 3 × fail + 2 × borderline + 1 × weak. Fail and borderline students are the “rescue” group for the next 60 days; the 40–49 group is the “secure the pass” group.</p></div>`;
+  let body = '';
+  if(state.att==='ALL'){
+    const pr = L.filter(s=>s.failed || s.under40.length>0).sort((a,b)=>
+      (b.fails.length-a.fails.length) || (b.under40.length-a.under40.length) || (a.pct-b.pct));
+    const multi = pr.filter(s=>s.under40.length>=3).length;
+    body = `<div class="card"><div class="tools"><b>${pr.length} students need attention</b>
+        <span class="note">(failed or below 40 in at least one subject) · ${multi} are below 40 in three or more subjects</span>
+        <button class="btn primary" id="csvBtn">Download list (CSV)</button></div>
+      <div class="maxh scroll"><table><thead><tr><th>#</th><th>Student</th><th>Div</th><th>Roll</th><th class="n">%</th><th>Result</th><th>Subjects below 50 (red &lt;35 · orange 35–39 · amber 40–49)</th></tr></thead>
+      <tbody>${pr.map((s,k)=>`<tr><td>${k+1}</td><td>${sl(s)}</td><td>${s.div}</td><td>${esc(s.roll)}</td><td class="n">${f1(s.pct)}</td><td>${s.failed?'<span class="tag bad">Fail</span>':'<span class="tag warn">Barely</span>'}</td><td>${weakOf(s).map(o=>chip(o.i,o.x)).join('')}</td></tr>`).join('')}</tbody></table></div></div>`;
+  } else {
+    const i = +state.att;
+    const grp = (title,cls,filter,open)=>{
+      const m = L.filter(s=>filter(s.m[i])).sort((a,b)=>(a.m[i]==null?-1:a.m[i])-(b.m[i]==null?-1:b.m[i]) || a.pct-b.pct);
+      return `<details class="card" style="margin-bottom:10px" ${open&&m.length?'open':''}><summary style="cursor:pointer"><b class="${cls}">${title}</b> — ${m.length} student${m.length===1?'':'s'}</summary>
+        ${m.length? `<div class="maxh scroll" style="margin-top:8px"><table><thead><tr><th>#</th><th>Student</th><th>Div</th><th>Roll</th><th class="n">${SUBJ[i]}</th><th class="n">Overall %</th><th>Other subjects below 50</th></tr></thead><tbody>${m.map((s,k)=>`<tr><td>${k+1}</td><td>${sl(s)}</td><td>${s.div}</td><td>${esc(s.roll)}</td><td class="n"><b class="${cls}">${s.m[i]==null?'Ab':s.m[i]}</b></td><td class="n">${f1(s.pct)}</td><td>${weakOf(s).filter(o=>o.i!==i).map(o=>chip(o.i,o.x)).join('')}</td></tr>`).join('')}</tbody></table></div>`:''}</details>`;
+    };
+    body = grp('Failed / absent in this subject (below 35)','bad',x=>x==null||x<35,true)
+         + grp('Borderline (35–39) — one bad paper from failing','warn',x=>x!=null&&x>=35&&x<40,true)
+         + grp('Weak (40–49) — needs practice to secure a pass','mid',x=>x!=null&&x>=40&&x<50,false);
+  }
+  $('attention').innerHTML = `<h2>Who needs attention — ${esc(scopeName())}</h2>
+    <p class="sub">Students listed by subject, weakest marks first, so that remedial batches can be formed quickly.</p>${matrix}${tabs}${body}`;
+  const b = $('csvBtn'); if(b) b.onclick = downloadCSV;
+}
+function downloadCSV(){
+  const L = scopeList().filter(s=>s.app && (s.failed||s.under40.length>0));
+  const q = v=>`"${String(v).replace(/"/g,'""')}"`;
+  const rows = [['Division','Sr','Roll',...(state.hide?[]:['Name']),...SUBJ,'Total','Percent','Result','Subjects below 40'].map(q).join(',')];
+  L.sort((a,b)=>(b.fails.length-a.fails.length)||(b.under40.length-a.under40.length)||(a.pct-b.pct)).forEach(s=>{
+    rows.push([s.div,s.sr,s.roll,...(state.hide?[]:[s.name]),...s.m.map(x=>x==null?'Ab':x),s.sum,s.pct.toFixed(2),s.failed?'Fail':'Pass',s.under40.map(i=>SUBJ[i]).join(' / ')].map(q).join(','));
+  });
+  const blob = new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `attention_list_${state.scope}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Toppers ---------- */
+function renderToppers(){
+  const L = scopeList().filter(s=>s.app);
+  const top = [...L].sort((a,b)=>b.sum-a.sum).slice(0,10);
+  const subjTop = SUBJ.map((_,i)=>{
+    const v = L.filter(s=>s.m[i]!=null); if(!v.length) return {i,mx:0,who:[]};
+    const mx = Math.max(...v.map(s=>s.m[i]));
+    return {i,mx,who:v.filter(s=>s.m[i]===mx)};
+  });
+  $('toppers').innerHTML = `<h2>Toppers — ${esc(scopeName())}</h2>
+    <p class="sub">Top 10 by total marks, and the highest mark in each subject.</p>
+    <div class="grid two">
+    <div class="card scroll"><h3 style="font-size:1rem;margin-bottom:6px">Top 10 overall</h3><table><thead><tr><th>#</th><th>Student</th><th>Div</th><th class="n">Total /600</th><th class="n">%</th></tr></thead>
+      <tbody>${top.map((s,k)=>`<tr><td>${k+1}</td><td>${sl(s)}</td><td>${s.div}</td><td class="n">${s.sum}</td><td class="n"><b>${f1(s.pct)}</b></td></tr>`).join('')}</tbody></table></div>
+    <div class="card scroll"><h3 style="font-size:1rem;margin-bottom:6px">Subject toppers</h3><table><thead><tr><th>Subject</th><th class="n">Highest</th><th>Student(s)</th></tr></thead>
+      <tbody>${subjTop.map(t=>`<tr><td><b>${SUBJ[t.i]}</b></td><td class="n"><b>${t.mx}</b></td><td>${t.who.slice(0,6).map(s=>sl(s)+' ('+s.div+')').join(', ')}${t.who.length>6?` <span class="muted">+${t.who.length-6} more</span>`:''}</td></tr>`).join('')}</tbody></table></div>
+    </div>`;
+}
+
+/* ---------- All students ---------- */
+function renderStudents(){
+  const html = `<h2>All students — ${esc(scopeName())}</h2>
+    <p class="sub">Search by name or roll number; click a column heading to sort. Red = below 35, orange = 35–39, amber = 40–49, green = 90+.</p>
+    <div class="tools"><input type="search" id="q" placeholder="Search name or roll no." value="${esc(state.q)}">
+      <select id="filt"><option value="ALL">All results</option><option value="PASS">Passed</option><option value="FAIL">Failed</option><option value="BORDER">Barely passed</option><option value="ABS">Absent / N.S.O.</option></select></div>
+    <div class="card maxh scroll"><table id="stTable"></table></div>`;
+  $('students').innerHTML = html;
+  $('filt').value = state.filt;
+  $('q').oninput = e=>{ state.q=e.target.value; drawStudents(); };
+  $('filt').onchange = e=>{ state.filt=e.target.value; drawStudents(); };
+  drawStudents();
+}
+function drawStudents(){
+  let L = scopeList();
+  const q = state.q.trim().toLowerCase();
+  if(q) L = L.filter(s=>(state.hide?'':s.name.toLowerCase()).includes(q) || String(s.roll).toLowerCase().includes(q) || nm(s).toLowerCase().includes(q));
+  if(state.filt==='PASS') L = L.filter(s=>s.app&&s.pass);
+  if(state.filt==='FAIL') L = L.filter(s=>s.failed);
+  if(state.filt==='BORDER') L = L.filter(s=>s.border);
+  if(state.filt==='ABS') L = L.filter(s=>!s.app);
+  const k = state.sortKey, d = state.sortDir;
+  const val = s=>{
+    if(k==='name') return nm(s); if(k==='div') return s.div+String(s.sr).padStart(3,'0'); if(k==='roll') return String(s.roll);
+    if(k==='pct'||k==='sum') return s.app? s[k]: -1;
+    if(k==='res') return s.app? (s.pass?1:0) : -1;
+    if(k.startsWith('s')) { const v=s.m[+k.slice(1)]; return v==null?-1:v; }
+    return 0;
+  };
+  L = [...L].sort((a,b)=>{ const x=val(a), y=val(b); return (x<y?-1:x>y?1:0)*d; });
+  const th = (key,label,cls='')=>`<th class="sort ${cls}" data-sort="${key}">${label}${state.sortKey===key?(state.sortDir>0?' ▲':' ▼'):''}</th>`;
+  $('stTable').innerHTML = `<thead><tr><th>#</th>${th('name','Student')}${th('div','Div')}${th('roll','Roll')}${SHORT.map((x,i)=>th('s'+i,x,'m')).join('')}${th('sum','Total','n')}${th('pct','%','n')}${th('res','Result')}</tr></thead>
+    <tbody>${L.map((s,i)=>`<tr><td>${i+1}</td><td>${sl(s)}</td><td>${s.div}</td><td>${esc(s.roll)}</td>
+      ${s.m.map(x=>`<td class="m ${x==null?'f':(x<35?'f':x<40?'b':x<50?'w':x>=90?'g':'')}">${x==null?(s.app?'Ab':'–'):x}</td>`).join('')}
+      <td class="n">${s.app?s.sum:'–'}</td><td class="n">${s.app?f1(s.pct):'–'}</td>
+      <td>${!s.app?'<span class="tag muted">'+(s.status==='NSO'?'N.S.O.':'Absent')+'</span>':(s.failed?'<span class="tag bad">Fail</span>':(s.border?'<span class="tag warn">Barely</span>':'<span class="tag good">Pass</span>'))}</td></tr>`).join('')}</tbody>`;
+  document.querySelectorAll('#stTable th.sort').forEach(h=>h.onclick=()=>{
+    const key=h.dataset.sort; if(state.sortKey===key) state.sortDir*=-1; else {state.sortKey=key; state.sortDir=(key==='name'||key==='div'||key==='roll')?1:-1;}
+    drawStudents();
+  });
+}
+
+/* ---------- Data notes ---------- */
+function renderNotes(){
+  const mism = S.filter(s=>s.app && s.pT!=null && s.pT!==s.sum);
+  const gr = S.filter(s=>s.grace);
+  const part = S.filter(s=>s.status==='PARTIAL');
+  const abs = S.filter(s=>!s.app);
+  $('notes').innerHTML = `<h2>Data notes &amp; checks</h2>
+    <p class="sub">Points to confirm with the original marksheets. The analysis uses the subject marks as printed.</p>
+    <div class="grid two">
+    <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">How things are counted</h3><ul class="note" style="padding-left:18px;margin:0">
+      <li>Appeared = a student with at least one mark on the sheet. Fully absent students and N.S.O. are excluded from pass %, averages and bands.</li>
+      <li>Pass / Fail follows the result printed on the sheet. A subject counts as “failed” below 35, or when absent in that paper.</li>
+      <li>Percentage = total of six subjects ÷ 6 (an absent paper counts as 0 for the total).</li>
+      <li>Barely passed = passed, but at least one subject is below 40.</li>
+      <li>Medium grouping: A–D = English medium, E, G, H = Marathi medium (change <code>MEDIUM_OF</code> at the top of the script if this is different).</li>
+      <li>Marathi-script names have been written in English (transliterated); please check spellings.</li>
+    </ul></div>
+    <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Absent / N.S.O. (${abs.length}) and partial absentees (${part.length})</h3>
+      <div class="note">${abs.map(s=>sl(s)+' — '+s.div+' · '+(s.status==='NSO'?'N.S.O.':'absent')).join('<br>')}</div>
+      <div class="note" style="margin-top:8px"><b>Absent in some papers only:</b><br>${part.map(s=>sl(s)+' — '+s.div+' · '+s.m.map((x,i)=>x==null?SHORT[i]:'').filter(Boolean).join(', ')+' absent').join('<br>')}</div></div>
+    </div>
+    <div class="card scroll" style="margin-top:12px"><h3 style="font-size:1rem;margin-bottom:6px">Printed total differs from the sum of subject marks (${mism.length})</h3>
+      ${mism.length? `<table><thead><tr><th>Student</th><th>Div</th><th>Roll</th><th>Marks</th><th class="n">Printed total</th><th class="n">Sum of marks</th></tr></thead><tbody>${mism.map(s=>`<tr><td>${sl(s)}</td><td>${s.div}</td><td>${esc(s.roll)}</td><td>${s.m.map(x=>x==null?'Ab':x).join(' · ')}</td><td class="n">${s.pT}</td><td class="n"><b>${s.sum}</b></td></tr>`).join('')}</tbody></table>`:'<div class="note">All totals match.</div>'}
+      <p class="note" style="margin:8px 0 0">These look like typing errors in either a subject mark or the total. Percentages on this page use the sum of the subject marks.</p></div>
+    <div class="card scroll" style="margin-top:12px"><h3 style="font-size:1rem;margin-bottom:6px">Marked Pass although a subject is below 35 (${gr.length})</h3>
+      ${gr.length? `<table><thead><tr><th>Student</th><th>Div</th><th>Roll</th><th>Marks</th></tr></thead><tbody>${gr.map(s=>`<tr><td>${sl(s)}</td><td>${s.div}</td><td>${esc(s.roll)}</td><td>${s.m.map((x,i)=>chip(i,x)).join('')}</td></tr>`).join('')}</tbody></table>`:'<div class="note">None.</div>'}
+      <p class="note" style="margin:8px 0 0">Possibly grace marks. If not, their result should be Fail, and they belong in the rescue group.</p></div>`;
+}
+
+/* ---------- Scope bar ---------- */
+function renderScope(){
+  const items = [['ALL','Whole school'],['English','English medium'],['Marathi','Marathi medium'],'|',...DIVS.map(d=>[d,'Div '+d])];
+  $('scope').innerHTML = `<span class="lbl">View</span>` + items.map(it=> it==='|'?'<span class="sep"></span>':`<button class="pill" data-scope="${it[0]}" aria-pressed="${state.scope===it[0]}">${it[1]}</button>`).join('')
+    + (ANON_BUILD?'':`<span class="sep"></span><button class="pill" id="hideBtn" aria-pressed="${state.hide}">Hide names</button>`);
+}
+function renderAll(){
+  renderScope(); renderTabs(); renderOverview(); renderPush(); renderBands(); renderSubjects(); renderCompare(); renderAttention(); renderToppers(); renderStudents(); renderNotes();
+}
+document.addEventListener('click',e=>{
+  const st = e.target.closest('[data-stu]'); if(st){ e.preventDefault(); openStudent(+st.dataset.stu); return; }
+  if(e.target.closest('#mclose') || e.target.id==='modal'){ closeModal(); return; }
+  const sc = e.target.closest('[data-scope]'); if(sc){ state.scope=sc.dataset.scope; renderAll(); return; }
+  const at = e.target.closest('[data-att]'); if(at){ state.att=at.dataset.att; renderAttention(); return; }
+  const pl = e.target.closest('[data-plan]'); if(pl){ state.plan=pl.dataset.plan; renderPush(); return; }
+  const tb = e.target.closest('#tabs [data-tab]'); if(tb){ setTab(tb.dataset.tab); return; }
+  const se = e.target.closest('[data-sel]'); if(se){ if(state.tab!=='bands') setTab('bands',false); state.sel = (state.sel===se.dataset.sel? null : se.dataset.sel); renderBands(); const p=$('bandPanel'); if(p) p.scrollIntoView({behavior:'smooth',block:'nearest'}); return; }
+  const sj = e.target.closest('[data-subj]'); if(sj){ if(state.tab!=='subjects') setTab('subjects',false); const i=+sj.dataset.subj; state.subj = (state.subj===i? null : i); renderSubjects(); const p=$('subjPanel'); if(p) p.scrollIntoView({behavior:'smooth',block:'nearest'}); return; }
+  if(e.target.closest('#hideBtn')){ state.hide=!state.hide; renderAll(); }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !$('modal').hidden) closeModal();
+  if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('.brow,tr.clk')){ e.preventDefault(); e.target.click(); }
+});
+renderAll();
+setTab((location.hash||'').slice(1)||'summary', false);
+</script>
+</body>
+</html>
